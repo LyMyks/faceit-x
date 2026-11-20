@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- FACEIT X — the wallpaper layer under faceit.com (an extension page in a frame, see wallpaper.js) -->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #060606; }
+  #m, #shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #m { object-fit: cover; display: block; opacity: 0; transition: opacity .45s ease; }
+  #m.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { #m { transition: none; } }
+</style>
+</head>
+<body>
+<div id="shade"></div>
+<script src="../lib/wpdb.js"></script>
+<script src="../lib/blackhole.js"></script>
+<script src="wpframe.js"></script>
+</body>
+</html>

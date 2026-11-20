@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FACEIT X</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400..800&family=Silkscreen:wght@400;700&display=swap">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand">FACEIT<i>X</i></div>
+    <button type="button" class="acc" id="acc" title="Аккаунт FACEIT"><span class="acc-ph"></span><span id="accName">войти через FACEIT</span></button>
+    <button type="button" class="acc-out" id="accOut" title="Выйти" hidden>✕</button>
+  </header>
+  <!-- five tabs, each named by where on FACEIT its settings show up -->
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="match"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Матч</button>
+    <button type="button" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg>Профиль</button>
+    <button type="button" data-tab="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/></svg>Авто</button>
+    <button type="button" data-tab="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5l-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg>Значок</button>
+    <button type="button" data-tab="walls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.5-2.2-.6-1.4.3-2.8 1.8-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>Стиль</button>
+  </nav>
+
+  <main>
+    <!-- ЗНАЧОК: картинка · эффект при наведении · каталог значков игроков — три раздела (data-part на секции) -->
+    <section data-tab="badge" hidden>
+      <nav class="st-sub" id="bdSub">
+        <button type="button" data-bd="pic">Картинка</button>
+        <button type="button" data-bd="fx">Эффект</button>
+        <button type="button" data-bd="cat">Каталог</button>
+      </nav>
+      <div class="widget login" id="bdLogin" hidden>
+        <img src="../../icons/icon128.png" alt="">
+        <b>Войдите через FACEIT</b>
+        <p>Откроется окно FACEIT — войдите там и нажмите «Одобрить». Пароль в расширение не попадает.</p>
+        <button type="button" class="bd-btn" id="bdLoginBtn">Войти через FACEIT</button>
+      </div>
+
+      <div id="bdBody" hidden>
+        <div class="group">Мой значок</div>
+        <div class="widget" id="bdg">
+          <div class="bd-line"><span class="bd-nick" id="bdNick">ваш ник</span><span class="bd-mark" id="bdMark"><img id="bdImg" alt=""></span></div>
+          <div class="bd-state" id="bdState">Так значок видят другие у вашего ника. Наведите на него.</div>
+          <div data-bdp="pic">
+          <div class="bd-pic">
+            <label class="bd-btn"><input type="file" id="bdFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>Загрузить картинку</label>
+            <button type="button" class="bd-btn ghost" id="bdReset">Стандартный</button>
+          </div>
+          <div class="bd-ed" id="bdEd" hidden>
+            <canvas class="bd-stage" id="bdStage" width="440" height="440"></canvas>
+            <div class="bd-range"><span class="label">Масштаб</span><input type="range" id="bdZoom" min="0" max="1" step="0.001" value="0"></div>
+            <div class="bd-tools">
+              <button type="button" data-t="whole">Целиком</button>
+              <button type="button" data-t="fit" title="Подогнать рамку под рисунок (для PNG с прозрачным фоном)">По краям</button>
+            </div>
+            <div class="bd-edfoot"><small>Тяните картинку мышкой, колесо — масштаб. В значок попадёт то, что в квадрате.</small><button type="button" id="bdEdCancel">Отмена</button></div>
+          </div>
+          <small class="bd-note">PNG, JPG, WebP или GIF. После загрузки можно обрезать и приблизить. Другие увидят картинку после проверки модератором.</small>
+          </div>
+          <div data-bdp="fx">
+          <span class="label bd-label">Эффект при наведении</span>
+          <div class="bd-fx" id="bdFx"></div>
+          <div class="bd-desc" id="bdDesc"></div>
+          </div>
+          <label class="sw bd-share"><span>Показывать мою картинку в каталоге<small>Другие смогут поставить её себе — вы будете указаны автором.</small></span><input type="checkbox" id="bdShare" checked></label>
+          <div class="row bd-row"><button type="button" id="bdSend">Применить</button><span id="bdMsg"></span></div>
+        </div>
+      </div>
+
+      <!-- other players' badges: pick one and it becomes yours -->
+      <div id="glBadges">
+      <div class="gl-head gl-sep">
+        <div class="group">Значки игроков</div>
+        <div class="gl-sort" id="glSort"><button type="button" data-sort="top" class="on">Популярные</button><button type="button" data-sort="new">Новые</button></div>
+      </div>
+      <div class="gl-grid" id="glGrid"></div>
+      <div class="gl-empty" id="glEmpty" hidden></div>
+      <div class="gl-info" id="glInfo" hidden>
+        <span class="gl-big" id="glBig"><img id="glBigImg" alt=""></span>
+        <div class="gl-meta">
+          <b id="glAuthor"></b>
+          <small id="glMeta"></small>
+          <div class="gl-acts">
+            <button type="button" class="bd-btn" id="glUse">Поставить себе</button>
+            <a class="bd-btn ghost" id="glSave" download>Скачать PNG</a>
+            <button type="button" class="bd-btn ghost danger" id="glDel" hidden>Удалить</button>
+          </div>
+          <small id="glMsg"></small>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- СТИЛЬ: цвет FACEIT · мои обои (свои, живые, вид) · каталог обоев игроков — три раздела -->
+    <section data-tab="walls" hidden>
+      <nav class="st-sub" id="stSub">
+        <button type="button" data-st="color">Цвет</button>
+        <button type="button" data-st="walls">Мои обои</button>
+        <button type="button" data-st="cat">Каталог</button>
+      </nav>
+      <div data-st="color">
+      <div class="group">Цвет FACEIT</div>
+      <div class="widget ac-w">
+        <!-- FACEIT's orange accent in another colour (content/accent.js); "Оранжевый" = FACEIT as it is -->
+        <div class="ac-sw" id="acSw">
+          <button type="button" data-c="" title="Оранжевый — как у FACEIT" style="--c:#ff4b00"></button>
+          <button type="button" data-c="#7c4dff" title="Фиолетовый" style="--c:#7c4dff"></button>
+          <button type="button" data-c="#2f7dff" title="Синий" style="--c:#2f7dff"></button>
+          <button type="button" data-c="#00b8e6" title="Голубой" style="--c:#00b8e6"></button>
+          <button type="button" data-c="#1ed760" title="Зелёный" style="--c:#1ed760"></button>
+          <button type="button" data-c="#ff2e88" title="Розовый" style="--c:#ff2e88"></button>
+          <button type="button" data-c="#ff2b2b" title="Красный" style="--c:#ff2b2b"></button>
+          <button type="button" data-c="#ffc400" title="Жёлтый" style="--c:#ffc400"></button>
+          <label class="ac-own" title="Свой цвет"><input type="color" id="acOwn" value="#7c4dff"></label>
+        </div>
+        <small class="ac-note">Кнопки, ссылки, активные вкладки и значки FACEIT станут выбранного цвета — только у вас. Цвета уровней не меняются.</small>
+      </div>
+      </div>
+      <div id="glWalls">
+        <div data-st="walls">
+        <div class="group">Мои обои</div>
+        <div class="widget wp-my">
+          <!-- live preview: the picture with the dim and a glass card as the sliders set them -->
+          <div class="wp-prev" id="wpPrev">
+            <img id="wpPrevImg" alt="">
+            <span class="wp-shade" id="wpShade"></span>
+            <span class="wp-card" id="wpCard"><i></i><i></i><i></i></span>
+            <span class="wp-none" id="wpNone">Своих обоев пока нет</span>
+            <i class="wp-tag" id="wpTag" hidden></i>
+          </div>
+          <div class="wp-name"><b id="wpName">—</b><small id="wpMeta"></small></div>
+          <label class="sw wp-onsw"><span>Показывать на FACEIT<small>На всех страницах faceit.com, под интерфейсом. Видите только вы.</small></span><input type="checkbox" id="wpOn"></label>
+          <div class="bd-pic">
+            <label class="bd-btn"><input type="file" id="wpFile" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" hidden>Свой файл</label>
+            <button type="button" class="bd-btn ghost" id="wpRemove">Убрать</button>
+          </div>
+          <small class="bd-note">Картинка, GIF или видео MP4 / WebM до 50 МБ.</small>
+          <div class="wp-share"><button type="button" class="bd-btn ghost" id="wpShare">Выложить в каталог</button></div>
+          <small class="wp-msg" id="wpMsg"></small>
+        </div>
+
+        <div class="group wp-live">Живые обои</div>
+        <div class="wp-scenes" id="wpScenes"></div>
+        <small class="bd-note">Чёрная дыра рисуется прямо на странице в реальном времени — файл не нужен.</small>
+
+        <div class="group wp-live">Вид</div>
+        <div class="widget">
+          <div class="wp-sl" id="wpSl">
+            <label class="wp-r"><span>Прозрачность панелей</span><input type="range" id="wpGlass" min="0" max="80" step="1"><b id="wpGlassV"></b></label>
+            <label class="wp-r"><span>Затемнение</span><input type="range" id="wpDim" min="0" max="85" step="1"><b id="wpDimV"></b></label>
+            <label class="wp-r"><span>Размытие</span><input type="range" id="wpBlur" min="0" max="20" step="1"><b id="wpBlurV"></b></label>
+            <label class="wp-r" id="wpSpeedRow" hidden><span id="wpSpeedL">Скорость видео</span><input type="range" id="wpSpeed" min="25" max="100" step="5"><b id="wpSpeedV"></b></label>
+            <div class="wp-r wp-pills" id="wpViewRow" hidden><span>Ракурс</span><div class="gl-sort" id="wpView"><button type="button" data-v="side">Боком</button><button type="button" data-v="straight">Прямо</button></div></div>
+            <div class="wp-r wp-pills" id="wpQualRow" hidden><span>Качество</span><div class="gl-sort" id="wpQual"><button type="button" data-v="auto">Авто</button><button type="button" data-v="high">Высокое</button><button type="button" data-v="4k">4K</button></div></div>
+            <div class="wp-r wp-pills" id="wpFpsRow" hidden><span>Кадров в секунду</span><div class="gl-sort" id="wpFps"><button type="button" data-v="30">30</button><button type="button" data-v="60">60</button><button type="button" data-v="120">120</button></div></div>
+          </div>
+        </div>
+
+        </div>
+        <div data-st="cat">
+        <div class="gl-head wp-head">
+          <div class="group">Обои игроков</div>
+          <div class="gl-sort" id="wpSort"><button type="button" data-sort="top" class="on">Популярные</button><button type="button" data-sort="new">Новые</button></div>
+        </div>
+        <div class="gl-sort wp-filter" id="wpFilter"><button type="button" data-kind="all" class="on">Все</button><button type="button" data-kind="image">Картинки</button><button type="button" data-kind="video">Видео</button></div>
+        <div class="wp-grid" id="wpGrid"></div>
+        <div class="gl-empty" id="wpEmpty" hidden></div>
+        <div class="wp-info" id="wpInfo" hidden>
+          <span class="wp-big"><img id="wpBigImg" alt=""><i class="wp-tag" id="wpBigTag" hidden></i></span>
+          <div class="gl-meta">
+            <b id="wpAuthor"></b>
+            <small id="wpInfoMeta"></small>
+            <div class="gl-acts">
+              <button type="button" class="bd-btn" id="wpUse">Поставить</button>
+              <button type="button" class="bd-btn ghost danger" id="wpDel" hidden>Удалить</button>
+            </div>
+            <small id="wpInfoMsg"></small>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- МАТЧ: the match room, the players in it, the queue -->
+    <section data-tab="match" hidden>
+      <p class="intro">Что FACEIT X показывает в комнате матча и при поиске игры.</p>
+
+      <div class="group">Комната матча</div>
+      <div class="widget list">
+        <label class="sw"><span>Статистика игроков и прогноз<small>Под каждым игроком — K/D, ADR и форма. Ниже — шанс на победу каждой команды.</small></span><input type="checkbox" id="inlineStats"></label>
+        <label class="sw"><span>Подсказки на выборе карт<small>Какая карта выгоднее вам, а какая соперникам — с пометкой «бери» или «бань».</small></span><input type="checkbox" id="vetoHints"></label>
+        <label class="sw"><span>Пинг до серверов<small>Ваш пинг до каждого сервера на выборе сервера.</small></span><input type="checkbox" id="serverPing"></label>
+      </div>
+
+      <div class="group">Игроки в матче</div>
+      <div class="widget list">
+        <label class="sw"><span>Встречи<small>С кем вы уже играли вместе или против, какой был счёт и когда.</small></span><input type="checkbox" id="seenHistory"></label>
+        <div class="field sub" id="seenBlock">
+          <span class="label">Сколько ваших последних матчей просматривать</span>
+          <input type="hidden" id="seenDepth">
+          <div class="pills" id="seenPills">
+            <button type="button" data-n="30">30</button>
+            <button type="button" data-n="50">50</button>
+            <button type="button" data-n="100">100</button>
+          </div>
+        </div>
+        <label class="sw"><span>Кто пришёл вместе<small>Отмечает игроков, которые зашли в матч одной группой.</small></span><input type="checkbox" id="stacks"></label>
+        <label class="sw"><span>Заметки об игроках<small>Двойной клик по игроку — и можно записать, что о нём помнить. Видите только вы.</small></span><input type="checkbox" id="notes"></label>
+        <label class="sw"><span>Значки FACEIT X у ников<small>Ваш и других пользователей расширения. Свой выбирается во вкладке «Значок».</small></span><input type="checkbox" id="badge"></label>
+      </div>
+
+      <div class="group">Поиск игры</div>
+      <div class="widget list">
+        <label class="sw"><span>Винрейт на картах<small>Под каждой картой — как часто вы и ваша группа на ней выигрываете.</small></span><input type="checkbox" id="mapLobby"></label>
+        <label class="sw"><span>Средний ELO группы<small>По нему FACEIT подбирает вам соперников.</small></span><input type="checkbox" id="partyElo"></label>
+        <label class="sw"><span>Игра с друзьями<small>Насколько чаще вы выигрываете с этим игроком, чем без него.</small></span><input type="checkbox" id="synergy"></label>
+        <label class="sw"><span>Сессия и тильт<small>Счёт за сегодня, а после серии поражений — стоит ли продолжать.</small></span><input type="checkbox" id="tilt"></label>
+      </div>
+
+    </section>
+
+    <!-- ПРОФИЛЬ: the profile page, the match history, your ELO, how the stats are counted -->
+    <section data-tab="profile" hidden>
+      <p class="intro">Что FACEIT X добавляет в профиль, историю матчей и рядом с вашим ELO.</p>
+
+      <div class="group">Страница профиля</div>
+      <div class="widget list">
+        <label class="sw"><span>Блок FACEIT X<small>Ваша форма и куда движется ELO — над «Недавними матчами».</small></span><input type="checkbox" id="profileCard"></label>
+        <label class="sw"><span>Стрелки «лучше / хуже»<small>На плитках статистики: растёт она или падает по сравнению с прошлыми матчами.</small></span><input type="checkbox" id="statTrend"></label>
+      </div>
+
+      <div class="group">История матчей</div>
+      <div class="widget list">
+        <label class="sw"><span>Цвета статистики<small>K/D, ADR и K/D/A зелёные, если сыграли хорошо, и красные, если плохо.</small></span><input type="checkbox" id="historyColors"></label>
+        <label class="sw"><span>ELO лобби<small>Средний ELO всех десяти игроков: насколько соперники были сильнее или слабее вас.</small></span><input type="checkbox" id="historyLobby"></label>
+      </div>
+
+      <div class="group">Ваш ELO</div>
+      <div class="widget list">
+        <label class="sw"><span>ELO за сегодня<small>Под аватаркой справа: сколько вы набрали или потеряли с начала дня.</small></span><input type="checkbox" id="todayElo"></label>
+        <label class="sw"><span>Шанс следующего уровня<small>Рядом с ELO в поиске игры: шанс дойти до следующего уровня за 50 матчей.</small></span><input type="checkbox" id="levelChip"></label>
+        <label class="sw"><span>Уровень и ELO друзей<small>В списке друзей FACEIT (панель «Общение») — рядом с каждым ником.</small></span><input type="checkbox" id="friendsElo"></label>
+      </div>
+
+      <div class="group">Подсчёт</div>
+      <div class="widget">
+        <!-- your nickname comes from your FACEIT account (sign in at the top); kept here for the settings -->
+        <input type="hidden" id="myNickname">
+        <div class="field">
+          <span class="label">Считать статистику по последним матчам</span>
+          <input type="hidden" id="sampleSize">
+          <div class="pills" id="samplePills">
+            <button type="button" data-n="10">10</button>
+            <button type="button" data-n="30">30</button>
+            <button type="button" data-n="50">50</button>
+          </div>
+          <small>Меньше — видна свежая форма, больше — цифры стабильнее. Обычно лучше 30.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- АВТО: things the extension can do for you -->
+    <section data-tab="auto" hidden>
+      <p class="intro">Что FACEIT X может делать за вас. Включайте только то, что нужно.</p>
+
+      <div class="group">Принятие</div>
+      <div class="widget list">
+        <label class="sw"><span>Принимать найденный матч<small>Нажимает «Принять» за вас. Отменить можно на плашке. Быстро вкл / выкл на faceit.com: <kbd>Alt</kbd> + <kbd>A</kbd>.</small></span><input type="checkbox" id="autoAccept"></label>
+        <div class="field sub" id="acceptBlock">
+          <span class="label">Через сколько секунд</span>
+          <input type="hidden" id="autoAcceptDelay">
+          <div class="pills" id="acceptPills">
+            <button type="button" data-n="0">сразу</button>
+            <button type="button" data-n="1">1</button>
+            <button type="button" data-n="3">3</button>
+            <button type="button" data-n="5">5</button>
+            <button type="button" data-n="8">8</button>
+          </div>
+          <label class="sw sub-sw"><span>Только когда я не на вкладке<small>Смотрите на FACEIT — принимаете сами. Свернули или играете в CS2 — примет расширение.</small></span><input type="checkbox" id="autoAcceptAway"></label>
+        </div>
+        <label class="sw"><span>Принимать приглашения в группу<small>Отменить можно на плашке.</small></span><input type="checkbox" id="autoAcceptParty"></label>
+        <div class="field sub" id="partyBlock">
+          <span class="label">Через сколько секунд</span>
+          <input type="hidden" id="autoAcceptPartyDelay">
+          <div class="pills" id="partyPills">
+            <button type="button" data-n="0">сразу</button>
+            <button type="button" data-n="1">1</button>
+            <button type="button" data-n="3">3</button>
+            <button type="button" data-n="5">5</button>
+          </div>
+          <span class="label sub-label">Только от этих игроков</span>
+          <span class="mono-input"><input id="partyFrom" placeholder="ники через запятую · пусто — от всех" autocomplete="off" spellcheck="false"></span>
+        </div>
+      </div>
+
+      <div class="group">В комнате матча</div>
+      <div class="widget list">
+        <label class="sw"><span>Копировать адрес сервера<small>Когда сервер готов, команда connect уже в буфере — вставьте её в консоль CS2.</small></span><input type="checkbox" id="autoCopyConnect"></label>
+        <label class="sw"><span>Банить карты за меня<small>Когда вы капитан: банит самые невыгодные карты. Перед каждым баном — 3 секунды на отмену.</small></span><input type="checkbox" id="autoVeto"></label>
+        <!-- which maps to ban: the worst ones by the stats, or the player's own list in his order -->
+        <div id="vetoBlock">
+          <div class="pills veto-mode" id="vetoMode"><button type="button" data-m="stats">По статистике</button><button type="button" data-m="mine">Мой порядок</button></div>
+          <div class="veto-list" id="vetoList"></div>
+          <small class="veto-note" id="vetoNote"></small>
+        </div>
+        <label class="sw"><span>Писать свою позицию в чат<small>Например «B» на Mirage. Если для карты ничего не указано — ничего не пишет.</small></span><input type="checkbox" id="autoChat"></label>
+        <div id="posBlock">
+          <div class="field">
+            <span class="label">Когда писать</span>
+            <input type="hidden" id="chatEarly">
+            <div class="pills" id="earlyPills">
+              <button type="button" data-n="0">после пика</button>
+              <button type="button" data-n="2">2 карты</button>
+              <button type="button" data-n="3">3 карты</button>
+              <button type="button" data-n="4">4 карты</button>
+            </div>
+            <small>Заранее, прямо на вето: когда в пуле останется столько карт, пишет позиции на них одним сообщением — «mirage: con, ancient: B». После пика уже не повторяет.</small>
+          </div>
+          <div class="positions" id="positions"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="hint">Всё сохраняется само</p>
+  </main>
+  <footer class="users" id="users" hidden title="Пользователи FACEIT X">
+    <span><i></i><b id="usOnline">—</b> онлайн</span>
+    <span><b id="usMonth">—</b> за месяц</span>
+    <span><b id="usTotal">—</b> всего</span>
+  </footer>
+  <div id="saved"></div>
+
+  <script src="../lib/i18n.js"></script>
+  <script src="popup.js"></script>
+  <script src="../lib/badgefx.js"></script>
+  <script src="badge.js"></script>
+  <script src="gallery.js"></script>
+  <script src="../lib/wpdb.js"></script>
+  <script src="../lib/blackhole.js"></script>
+  <script src="walls.js"></script>
+</body>
+</html>

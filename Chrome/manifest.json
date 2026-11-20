@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "default_locale": "ru",
+  "name": "__MSG_extName__",
+  "short_name": "FACEIT X",
+  "version": "1.1.9",
+  "description": "__MSG_extDesc__",
+  "permissions": ["identity", "scripting", "storage", "unlimitedStorage", "notifications"],
+  "host_permissions": [
+    "https://www.faceit.com/*",
+    "https://steamcommunity.com/*",
+    "https://flagcdn.com/*",
+    "http://212.80.7.211:20071/*",
+    "https://*.chromiumapp.org/*",
+    "https://*.extensions.allizom.org/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.faceit.com/*"],
+      "js": ["src/content/nethook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.faceit.com/*"],
+      "js": ["src/lib/idle.js", "src/lib/i18n.js", "src/content/pings.js", "src/content/wallpaper.js", "src/content/accent.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.faceit.com/*"],
+      "js": ["src/lib/idle.js", "src/lib/i18n.js", "src/lib/fxui.js", "src/lib/analytics.js", "src/lib/api.js", "src/lib/forecast-study.js", "src/content/autoaccept.js", "src/content/automation.js", "src/content/maplobby.js", "src/lib/badgefx.js", "src/content/badge.js", "src/content/history.js", "src/content/lobbyelo.js", "src/content/friendelo.js","src/content/ratingest.js", "src/content/statcolor.js", "src/content/statrend.js", "src/content/todayelo.js", "src/content/main.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/icon48.png", "icons/icon128.png", "src/content/wpframe.html", "src/content/wpframe.js", "src/lib/wpdb.js", "src/lib/blackhole.js"],
+      "matches": ["https://www.faceit.com/*"]
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "FACEIT X",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "src/popup/popup.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
