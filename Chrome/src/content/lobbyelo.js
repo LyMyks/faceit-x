@@ -12,7 +12,7 @@
   if (window.__fxLobbyElo) return;
   window.__fxLobbyElo = true;
 
-  const PAGE = /\/players\/([^/]+)\/(cs2|csgo)\b/i;
+  const PAGE = FXUI.PROFILE_MATCHES;
   const KEY = 'fxLobbyElo2', MAX = 4000;
   const ELO = /^\d[\d\s  ]{2,6}$/;
   const GAP = 6000;                        // between direct FACEIT requests
@@ -152,8 +152,9 @@
   // your side and your ELO before the match, from the row itself: "4 : 13" (yours first), ELO after + change
   function rowFacts(cells, ei) {
     let own = null, enemy = null;
-    for (const c of cells) {
-      const m = c.textContent.replace(/\s+/g, '').match(/^\D*(\d{1,2}):(\d{1,2})$/);
+    for (const c of cells.slice(1, Math.max(2, ei + 1))) {
+      const score = [c, ...c.querySelectorAll('div, span')].map((el) => el.textContent.trim());
+      const m = score.map((text) => text.match(/^\D*(\d{1,2})\s*:\s*(\d{1,2})$/)).find(Boolean);
       if (m) { own = +m[1]; enemy = +m[2]; break; }
     }
     const nums = ei >= 0 ? leaves(cells[ei]).map((e) => e.textContent.trim()) : []; // no ELO cell: tournaments, leagues
@@ -186,13 +187,8 @@
       '<div style="display:flex;flex-direction:column;gap:3px">' +
       `<span style="font-size:14px;font-weight:700;color:#fff;line-height:1">${fmt(lobby)}` +
       (diff != null ? `<span style="font-size:11px;font-weight:700;color:${col};margin-left:6px">${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${Math.abs(diff)}</span>` : '') + '</span>' +
-      `<span style="font-size:10.5px;font-weight:500;color:#77777d;line-height:1">${side ? `${fmt(mine)} <span style="color:#555">vs</span> ${fmt(theirs)}` : `${fmt(r1)} · ${fmt(r2)}`}</span></div></div>`;
+      `<span style="font-size:10.5px;font-weight:500;color:#acacad;line-height:1">${side ? `${fmt(mine)} <span style="color:#919192">vs</span> ${fmt(theirs)}` : `${fmt(r1)} · ${fmt(r2)}`}</span></div></div>`;
   }
-
-  const headOf = (row) => {
-    const table = row.closest('[class*="MatchTable"]')?.parentElement?.closest('[class*="MatchTable"]') || row.parentElement?.parentElement;
-    return table?.querySelector('[class*="MatchTableHead"]')?.firstElementChild || null;
-  };
 
   function scan() {
     const pm = location.pathname.match(PAGE);
@@ -201,16 +197,16 @@
     const want = [], late = [];
     // every read of the page's styles first, then the writes (see tierColor)
     tierColor = new Map(); digitFill = new Map();
-    const rows = [...document.querySelectorAll('a[href*="/room/"]')].filter((row) => getComputedStyle(row).display === 'table-row');
+    const rows = FXUI.profileMatchRows();
     const icon0 = document.querySelector('svg[class*="SkillIcon"]');
     if (icon0) for (let l = 1; l <= 10; l++) levelSvg(icon0, l, 1);
-    for (const row of rows) { const s = row.querySelector('svg[class*="SkillIcon"]'); if (s) levelSvg(s, 1, 1); }
+    for (const { row } of rows) { const s = row.querySelector('svg[class*="SkillIcon"]'); if (s) levelSvg(s, 1, 1); }
 
     // our cell right after cells[at] (styled like the cell that follows); ei — the ELO cell, −1 if none
     function fill(row, id, cells, at, ei) {
       let cell = row.querySelector(':scope > [data-fx-lobby]');
       if (!cell) {
-        cell = document.createElement('div');
+        cell = document.createElement(cells[at + 1].tagName.toLowerCase());
         cell.className = cells[at + 1].className;
         cell.setAttribute('data-fx-lobby', '');
         cells[at].after(cell);
@@ -223,19 +219,18 @@
       if (v === undefined && !fromServer.has(id)) want.push(id);
     }
 
-    for (const row of rows) {
-      const id =(row.getAttribute('href').match(/\/room\/(1-[0-9a-f-]{36})/) || [])[1];
-      if (!id) continue;
+    for (const { row, id } of rows) {
       const cells = [...row.children].filter((c) => !c.hasAttribute('data-fx-lobby'));
       const ei = eloIndex(cells);
       if (ei < 0) { late.push([row, id, cells]); continue; } // after the header cell exists
       if (!cells[ei + 1]) continue;
       // the header cell, once per table
-      const headRow = headOf(row);
-      if (headRow && !headRow.querySelector(':scope > [data-fx-lobby]')) {
+      const headRow = FXUI.profileMatchHeader(row);
+      if (!headRow) continue;
+      if (!headRow.querySelector(':scope > [data-fx-lobby]')) {
         const hcells = [...headRow.children];
         if (hcells[ei + 1]) {
-          const h = document.createElement('div');
+          const h = document.createElement(hcells[ei + 1].tagName.toLowerCase());
           h.className = hcells[ei + 1].className;
           h.setAttribute('data-fx-lobby', '');
           h.textContent = L('Лобби');
@@ -248,7 +243,7 @@
     // rows without an ELO cell (tournaments, leagues) still need a cell in the column, or everything to
     // the right of it shifts left by one: same place as the header's "Лобби"
     for (const [row, id, cells] of late) {
-      const headRow = headOf(row);
+      const headRow = FXUI.profileMatchHeader(row);
       const hi = headRow ? [...headRow.children].findIndex((c) => c.hasAttribute('data-fx-lobby')) : -1;
       if (hi < 1 || !cells[hi - 1] || !cells[hi]) continue;
       fill(row, id, cells, hi - 1, -1);

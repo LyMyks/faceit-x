@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FACEIT X · Демо</title>
+<link rel="stylesheet" href="viewer.css">
+<header>
+  <strong>FACEIT <em>X</em></strong><b id="map">ДЕМО</b>
+  <div class="group"><button id="flat" class="on">2D</button><button id="orbit">3D</button></div>
+  <button id="reset">Сброс</button>
+  <button id="voice" class="toggle on">Голос</button>
+  <button id="ray" class="toggle on">X-Ray</button>
+  <button id="browse">Открыть файл</button>
+  <input hidden type="file" id="file" accept=".dem,.zst,.gz">
+</header>
+<main>
+  <canvas id="radar"></canvas><canvas id="world" hidden></canvas><div id="hud" hidden></div>
+  <aside id="left"></aside><aside id="right"></aside><div id="feed"></div>
+  <section id="intro">
+    <div class="disc" aria-hidden="true"></div>
+    <h1>Разбор матча</h1>
+    <a id="match" hidden target="_blank" rel="noopener noreferrer"></a>
+    <p id="status" role="status">Перетащите демку FACEIT сюда или выберите файл</p>
+    <button id="choose">Выбрать демку</button>
+    <p class="formats">.dem &nbsp; .dem.zst &nbsp; .dem.gz &nbsp; / &nbsp; до 768 МБ</p>
+    <small>Запись и голос обрабатываются на этом устройстве</small>
+  </section>
+</main>
+<footer hidden>
+  <nav id="rounds" aria-label="Раунды"></nav>
+  <div class="controls">
+    <button id="play" aria-label="Воспроизведение или пауза">▶</button>
+    <output id="time">0:00 / 0:00</output>
+    <input type="range" min="0" max="1" step="1" value="0" id="seek" aria-label="Время раунда">
+    <select id="speed" aria-label="Скорость"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>8×</option></select>
+  </div>
+  <small>Пробел — пауза · ← → 5 секунд · Колесо — масштаб · Клик по игроку — слежение</small>
+</footer>
+<script type="module" src="viewer.js"></script>
+</html>

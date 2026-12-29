@@ -31,19 +31,19 @@
     host.dataset.fxToast = 'accept';
     host.style.cssText = 'all:initial;position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:2147483647;';
     host.attachShadow({ mode: 'open' }).innerHTML = L(`<style>
-      .t{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;border-radius:16px;background:rgba(16,16,19,.72);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);color:#fff;
+      .t{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;border-radius:16px;background:#1b1b1d;color:#fff;
          border:1px solid rgba(163,255,60,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 36px rgba(0,0,0,.55);font:500 12.5px/1.4 "JetBrains Mono",ui-monospace,Consolas,monospace;
          animation:in .28s cubic-bezier(.2,.9,.25,1);transition:opacity .2s ease,transform .2s ease}
       .t.out{opacity:0;transform:translateY(-8px) scale(.98)}
       @keyframes in{from{opacity:0;transform:translateY(-14px) scale(.98)}}
       @media (prefers-reduced-motion:reduce){.t{animation:none;transition:none}}
-      .x{font:700 10px/1 Silkscreen,"JetBrains Mono",monospace;letter-spacing:1px}.x i{font-style:normal;color:#FF3B30}
+      .x{font:700 10px/1 Silkscreen,"JetBrains Mono",monospace;letter-spacing:1px}.x i{font-style:normal;color:#ff534c}
       b{font-size:15px;color:#A3FF3C}
       small{display:block;color:#777;font-size:11px}
       button{border:1px solid #FF3B30;border-radius:99px;padding:8px 14px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;
         font:400 9px/1 Silkscreen,"JetBrains Mono",monospace;letter-spacing:1px}
       button:hover{background:#FF3B30}
-    </style><div class="t"><span class="x">FX<i>●</i></span>
+    ${FXUI.NOTICE}</style><div class="t"><span class="x">FX<i>●</i></span>
       <div>${party ? 'Приглашение в пати' : 'Матч найден'} — приму через <b>${sec}</b> с<small>Автопринятие FACEIT X</small></div>
       <button>ОТМЕНА</button></div>`);
     host.shadowRoot.querySelector('button').onclick = onCancel;
@@ -57,15 +57,15 @@
     host.dataset.fxToast = 'accept-note';
     host.style.cssText = 'all:initial;position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:2147483647;';
     host.attachShadow({ mode: 'open' }).innerHTML = L(`<style>
-      .t{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:rgba(16,16,19,.72);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);color:#fff;
+      .t{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:#1b1b1d;color:#fff;
          border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 36px rgba(0,0,0,.55);font:500 12.5px/1.4 "JetBrains Mono",ui-monospace,Consolas,monospace;
          animation:in .28s cubic-bezier(.2,.9,.25,1);transition:opacity .2s ease,transform .2s ease}
       .t.out{opacity:0;transform:translateY(-8px) scale(.98)}
       @keyframes in{from{opacity:0;transform:translateY(-14px) scale(.98)}}
-      .x{font:700 10px/1 Silkscreen,"JetBrains Mono",monospace;letter-spacing:1px}.x i{font-style:normal;color:#FF3B30}
-      b.on{color:#A3FF3C}b.off{color:#FF3B30}
+      .x{font:700 10px/1 Silkscreen,"JetBrains Mono",monospace;letter-spacing:1px}.x i{font-style:normal;color:#ff534c}
+      b.on{color:#A3FF3C}b.off{color:#ff534c}
       small{display:block;color:#777;font-size:11px}
-    </style><div class="t"><span class="x">FX<i>●</i></span><div>${html}</div></div>`);
+    ${FXUI.NOTICE}</style><div class="t"><span class="x">FX<i>●</i></span><div>${html}</div></div>`);
     document.querySelectorAll('[data-fx-toast="accept-note"]').forEach((n) => n.remove());
     document.documentElement.appendChild(host);
     setTimeout(() => { host.shadowRoot.querySelector('.t').classList.add('out'); setTimeout(() => host.remove(), 240); }, ms);

@@ -92,10 +92,10 @@
     /* the tip is fixed to the viewport (FXUI.place): FACEIT's block clips anything that sticks out of it,
        and a mark near the right edge needs its tip moved left */
     .t{display:none;position:fixed;z-index:3;width:230px;box-sizing:border-box;padding:11px 13px;border-radius:12px;
-      background:rgba(16,16,19,.86);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+      ${FXUI.GLASS_POP};
       border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 36px rgba(0,0,0,.55);color:#e8e8ea;font:500 11px/1.45 ${MONO};
       pointer-events:none;animation:in .15s ease}
-    .t i{display:block;font:400 7.5px/1 ${PIX};font-style:normal;letter-spacing:1px;color:#777;margin-bottom:8px}
+    .t i{display:block;font:650 10px/1 ${FXUI.SANS};font-style:normal;letter-spacing:.5px;color:#aaaab1;margin-bottom:8px}
     .t .r{display:flex;justify-content:space-between;gap:10px}
     .t .r b{color:#fff}
     .t .v{margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.08)}
@@ -112,7 +112,7 @@
       : !shown ? `чуть ${up ? 'выше' : 'ниже'}, но такая разница бывает и от везения`
       : `${strong ? 'заметно' : 'немного'} ${up ? 'лучше' : 'хуже'}${strong ? '' : ' — может быть и везение'}`;
     const what = METRIC[k].what ? `<div class="v" style="border:0;padding:0;margin-top:5px;color:#888">${c.parts ? `${esc(c.parts)} за матч. ` : ''}Стрелка — по ${METRIC[k].what}</div>` : '';
-    return `<style>${CSS}</style><div class="w"><span class="m ${shown && !strong ? 'soft' : ''}" data-pop="tip" tabindex="0" style="color:${color};opacity:${shown && !strong ? 0.85 : 1}">${text}</span>`
+    return `<style>${CSS}${FXUI.MOTION}</style><div class="w"><span class="m ${shown && !strong ? 'soft' : ''}" data-pop="tip" tabindex="0" style="color:${color};opacity:${shown && !strong ? 0.85 : 1}">${text}</span>`
       + `<div class="t" id="tip"><i>ПОСЛЕДНИЕ ${c.n} ПРОТИВ ПРЕДЫДУЩИХ ${c.m}</i>`
       + `<div class="r"><span>последние ${c.n}</span><b>${esc(c.now)}</b></div><div class="r"><span>до этого ${c.m}</span><b>${esc(c.was)}</b></div>`
       + `<div class="v" style="color:${color}">${esc(verdict)}</div>${what}</div></div>`;

@@ -156,6 +156,8 @@
     return Number.isFinite(time) && time > 0 ? time : null;
   }
 
+  const rosterElo = (v) => { const elo = num(v); return elo >= 100 ? elo : null; };
+
   function toFaction(f) {
     if (!f) return null;
     const wp = f.stats?.winProbability;
@@ -169,7 +171,7 @@
         player_id: r.id,
         nickname: r.nickname,
         avatar: r.avatar || '',
-        elo: num(r.elo),
+        elo: rosterElo(r.elo),
         level: num(r.gameSkillLevel)
       }))
     };
@@ -193,10 +195,14 @@
 
   // the played map straight from the veto data: { key: 'mirage', label: 'Mirage' } (no player stats needed)
   function pickOf(vm) {
-    const raw = Array.isArray(vm?.pick) ? vm.pick[0] : vm?.pick;
+    const entities = Array.isArray(vm?.entities) ? vm.entities : [];
+    const selected = Array.isArray(vm?.pick) ? vm.pick[0] : vm?.pick;
+    const picked = selected || entities.find((e) => /^pick(?:ed)?$/i.test(e?.status));
+    const raw = typeof picked === 'object' && picked ? picked.guid || picked.class_name || picked.game_map_id || picked.name : picked;
     if (!raw) return null;
-    const ent = (vm.entities || []).find((e) => [e.guid, e.class_name, e.game_map_id, e.name].includes(raw));
-    const key = String(ent?.class_name || ent?.game_map_id || raw).toLowerCase().replace(/^(de|cs)_/, '').replace(/[^a-z0-9]/g, '');
+    const ent = entities.find((e) => [e?.guid, e?.class_name, e?.game_map_id, e?.name].includes(raw)) ||
+      (typeof picked === 'object' ? picked : null);
+    const key = String(ent?.class_name || ent?.game_map_id || ent?.name || raw).toLowerCase().replace(/^(de|cs)_/, '').replace(/[^a-z0-9]/g, '');
     const label = ent?.name || String(raw).replace(/^(de|cs)_/i, '').replace(/^./, (c) => c.toUpperCase());
     return key ? { key, label } : null;
   }
@@ -224,6 +230,7 @@
       teams: { faction1: toFaction(p.teams?.faction1), faction2: toFaction(p.teams?.faction2) },
       voting: {
         entities: p.voting?.map?.entities || [],
+        drop: p.voting?.map?.drop || [],
         pick: p.voting?.map?.pick || []
       }
     };
@@ -287,6 +294,10 @@
       return [...out.values()];
     },
     async match(id, ttl = 15, urgent = false) { return toMatch(unwrap(await get(`/api/match/v2/match/${enc(id)}`, ttl, urgent))); },
+    async mapVeto(id) {
+      const history = unwrap(await get(`/api/democracy/v1/match/${enc(id)}/history`, 0, true));
+      return (Array.isArray(history?.tickets) ? history.tickets : []).find((ticket) => ticket?.entity_type === 'map') || null;
+    },
     // FACEIT's own match rating (the scoreboard's "Рейтинг") of every player: { playerId: 1.31 }; null
     // while FACEIT is still computing it (a minute or two after the match) — that answer is not kept
     async faceitRatings(id, ttl = 3600) {

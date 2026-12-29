@@ -1,0 +1,51 @@
+@font-face{font-family:Matrix;src:url(../lib/fx-matrix.woff) format("woff");font-display:swap}
+:root{--ink:#101011;--paper:#eeede8;--line:#343437;--red:#ff534c;--mono:"Cascadia Mono",Consolas,monospace;--dots:radial-gradient(circle,#ffffff12 1px,transparent 1.3px) 0 0/7px 7px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#0c0c0d;color:var(--paper);font:14px "Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+header,footer{padding:14px 3vw;background:#131314}
+header,.controls,.group,nav{display:flex;align-items:center;gap:8px}
+header{flex-wrap:wrap;border-bottom:1px solid var(--line)}
+strong{font:26px/1 Matrix,var(--mono)}em{color:var(--red);font-style:normal}
+b{margin:0 auto 0 12px;color:#b1b1b5;font:12px var(--mono);letter-spacing:1px;text-transform:uppercase}
+button,select{cursor:pointer;background:#232324;color:inherit;padding:10px 16px;border:1px solid var(--line);border-radius:99px;font:600 13px "Segoe UI",sans-serif;transition:background .15s,color .15s}
+button:hover,select:hover{background:#373739}
+button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+.group{gap:0;border:1px solid var(--line);border-radius:99px;padding:3px;background:#09090a}
+.group button{padding:7px 16px;background:transparent;border:0;font:700 13px var(--mono)}
+.group button.on,#browse,#choose,nav button.on{background:var(--paper);color:var(--ink)}
+.toggle::before,#match::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#747477;vertical-align:1px}
+.toggle.on::before,#match::before{background:var(--red)}
+#choose:hover,#browse:hover{background:#fff}
+main{position:relative;overflow:hidden;background:var(--dots),#0b0b0c}
+canvas{width:100%;height:100%;touch-action:none}
+#radar{cursor:grab}#radar:active{cursor:grabbing}
+section{position:absolute;inset:0;overflow:auto;margin:auto;text-align:center;padding:36px 20px;width:min(94%,500px);height:fit-content;max-height:96%;border:1px solid var(--line);border-radius:32px;background:#181819;box-shadow:0 12px 50px #0007}
+.disc{display:grid;place-items:center;margin:auto;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#161616 1px,transparent 1.25px) 0 0/5px 5px,var(--red)}
+.disc::after{content:"";width:21px;height:26px;margin-left:5px;clip-path:polygon(0 0,100% 50%,0 100%);background:var(--ink)}
+h1{font-size:34px;font-weight:550;letter-spacing:-1.3px;margin:16px 0 8px}
+p,small{color:#aeaeaf}
+#match,.formats{font:12px/1.6 var(--mono);color:#c3c3c6}
+#match{text-underline-offset:4px}
+#choose{margin:10px auto 0;padding:13px 28px}
+section small{display:block;border-top:1px solid var(--line);padding-top:16px;margin-top:22px}
+aside{position:absolute;top:5%;width:clamp(128px,16vw,225px)}
+#left{left:2%;color:#ffba56}#right{right:2%;color:#68caff}
+aside button{display:block;width:100%;margin-top:7px;text-align:left;background:#141415ed;padding:10px 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:15px}
+aside button.active{border-color:currentColor;background:#242425}
+aside span{float:right;font:700 14px var(--mono)}aside small{display:block;margin-top:3px}.dead{opacity:.47}
+#feed{position:absolute;right:2%;bottom:4%;max-width:45%;text-align:right;line-height:2;font-weight:600;text-shadow:0 1px 5px black;pointer-events:none}
+#hud{position:absolute;inset:50% auto auto 50%;background:#caff80;width:4px;height:4px;border-radius:50%;box-shadow:0 0 2px black;pointer-events:none}
+footer{border-top:1px solid var(--line)}
+nav{overflow:auto;margin-bottom:12px;scrollbar-width:thin}
+nav button{padding:7px 11px;font:13px var(--mono);min-width:36px}
+footer small{display:block;text-align:center;margin-top:9px}
+#seek{flex:1;min-width:40px;accent-color:var(--red);cursor:pointer}
+output{font:13px var(--mono)}
+#play{background:var(--red);color:var(--ink);width:42px;height:42px;padding:0;border:none}
+@media(max-width:800px),(max-height:620px){
+  aside button{padding:5px 8px;font-size:11px}aside small,footer small,strong{display:none}
+  header,footer{padding:6px}button{padding:7px}b{font-size:11px;margin-left:0}
+  .disc{width:48px;height:48px}section{padding:18px}h1{font-size:26px}
+}

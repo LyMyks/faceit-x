@@ -8,12 +8,12 @@
   window.__fxHistory = true;
 
   let enabled = true;
-  const PAGE = /\/players\/[^/]+\/(cs2|csgo)\b/i;
+  const PAGE = FXUI.PROFILE_MATCHES;
   const KDA = /^\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*$/;
   const NUM = /^\s*(\d{1,4}(?:[.,]\d{1,2})?)\s*$/;
 
   // green / red, two strengths each
-  const C = { g2: '#35e07a', g1: '#8be3a0', r1: '#ff8a7a', r2: '#ff4b4b' };
+  const C = { g2: '#a4e47e', g1: '#bfe4af', r1: '#ffa49a', r2: '#ff625e' };
   const byKd = (kd) => (kd >= 1.3 ? C.g2 : kd >= 1 ? C.g1 : kd >= 0.8 ? C.r1 : C.r2);
   const byAdr = (adr) => (adr >= 100 ? C.g2 : adr >= 80 ? C.g1 : adr >= 65 ? C.r1 : C.r2);
 
@@ -145,11 +145,34 @@
     return done > 0;
   }
 
+  function colorOverview() {
+    for (const { row } of FXUI.profileMatchRows()) {
+      const header = FXUI.profileMatchHeader(row);
+      const nativeCells = (el) => [...(el?.children || [])].filter((cell) => !cell.hasAttribute('data-fx-lobby'));
+      const cells = nativeCells(row);
+      nativeCells(header).forEach((label, index) => {
+        const kind = HEAD[norm(label.textContent)];
+        const cell = cells[index];
+        const raw = cell?.textContent.trim();
+        if (kind === 'kda') {
+          const values = raw?.match(KDA);
+          if (values) paint(cell, byKd(+values[2] ? +values[1] / +values[2] : +values[1]), raw);
+        } else if (kind && raw && NUM.test(raw)) {
+          const value = Number(raw.replace(',', '.'));
+          paint(cell, kind === 'kd' ? byKd(value) : byAdr(value), raw);
+        }
+      });
+    }
+  }
+
   function scan() {
     timer = null;
     if (!enabled || !PAGE.test(location.pathname) || !document.body) return;
     pass = new Set();
-    try { scanRows(); } finally { clear(pass); pass = null; }
+    try {
+      if (FXUI.PROFILE_OVERVIEW.test(location.pathname)) colorOverview();
+      else scanRows();
+    } finally { clear(pass); pass = null; }
   }
   function scanRows() {
     if (byHeaders()) return;

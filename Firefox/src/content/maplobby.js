@@ -186,7 +186,7 @@
     @keyframes in{from{opacity:0;transform:translateY(-2px)}}
     @media (prefers-reduced-motion:reduce){.w{animation:none}}
     .p{box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 6px;border-radius:99px;
-      background:rgba(10,10,12,.7);-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4);
+      background:#202022;
       border:1px solid rgba(255,255,255,.14);box-shadow:0 2px 8px rgba(0,0,0,.35);
       font:700 10.5px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
     .p small{font-size:9px;font-weight:500;color:rgba(255,255,255,.5)}
@@ -238,7 +238,7 @@
       rec = { host, html: null };
       placed.set(tile, rec);
     }
-    if (rec.html !== html) { rec.host.shadowRoot.innerHTML = L(`<style>${CSS}</style>${html}`); rec.html = html; }
+    if (rec.html !== html) { rec.host.shadowRoot.innerHTML = L(`<style>${CSS}${FXUI.MOTION}</style>${html}`); rec.html = html; }
   }
 
   let layerEl = null;
@@ -346,7 +346,7 @@
         + vals.map((p) => `${p.name}: ${Number.isFinite(p.elo) ? nf(p.elo) : '—'}`).join(' · ');
       html = `<div class="p" title="${esc(tip)}" aria-label="${esc(tip)}">${ring(lv)}${nf(avg)}<span>ср. ELO пати</span></div>`;
     }
-    html = `<style>${ELO_CSS(eloFont)}</style>${html}`;
+    html = `<style>${ELO_CSS(eloFont)}${FXUI.MOTION}</style>${html}`;
     if (!eloHost) {
       eloHost = document.createElement('span');
       eloHost.dataset.fxMaps = 'elo';
@@ -445,7 +445,7 @@
       : tone === 'good' ? `<li class="good">С ним вы выигрываете чаще, чем без него</li>`
       : tone === 'bad' ? `<li class="bad">С ним вы выигрываете реже, чем без него</li>`
       : '<li>Разница в пределах случайности</li>';
-    return `<style>${SYN_CSS}</style><span class="fx"><span class="chip s ${tone}" tabindex="0" role="button" data-pop="p" aria-label="Синергия с ${nick}">${FXUI.PEOPLE}<b>${s.n}</b>${s.wr != null ? ` · <b class="${tone}">${pc(s.wr)}</b>` : ''}</span>
+    return `<style>${SYN_CSS}${FXUI.MOTION}</style><span class="fx"><span class="chip s ${tone}" tabindex="0" role="button" data-pop="p" aria-label="Синергия с ${nick}">${FXUI.PEOPLE}<b>${s.n}</b>${s.wr != null ? ` · <b class="${tone}">${pc(s.wr)}</b>` : ''}</span>
       <div class="pop" id="p" role="tooltip">
         <div class="ttl">С <b>${nick}</b>: ${s.n} ${s.n % 10 === 1 && s.n % 100 !== 11 ? 'матч' : s.n % 10 >= 2 && s.n % 10 <= 4 && (s.n % 100 < 10 || s.n % 100 >= 20) ? 'матча' : 'матчей'} вместе</div>
         <ul class="list">

@@ -4,8 +4,8 @@
 
 // the wallpaper DB (a service worker loads it itself; the Firefox build lists it in the manifest)
 if (typeof importScripts === 'function' && typeof FXWpDb === 'undefined') { try { importScripts('lib/wpdb.js'); } catch { /* no DB: wallpapers from the catalog can't be saved */ } }
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..800&family=Silkscreen:wght@400;700&display=swap';
-const FONT_VER = 1;
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=JetBrains+Mono:wght@400..800&family=Silkscreen:wght@400;700&display=swap';
+const FONT_VER = 2;
 
 function toB64(buf) {
   const bytes = new Uint8Array(buf);
@@ -17,6 +17,16 @@ function toB64(buf) {
 // the interface-font choice was tried and dropped (2026-10-22): its setting and downloaded fonts go
 ['inter', 'roboto', 'montserrat', 'rubik', 'unbounded'].forEach((id) => chrome.storage.local.remove(`fxFont_${id}`).catch(() => {}));
 chrome.storage.sync.remove('uiFont').catch(() => {});
+
+// Bundle the small display face separately so it also works offline.
+let matrixPromise;
+function matrixFace() {
+  matrixPromise ??= fetch(chrome.runtime.getURL('src/lib/fx-matrix.woff'))
+    .then(res => res.arrayBuffer())
+    .then(buf => [{ family: 'FX Matrix', data: toB64(buf) }])
+    .catch(() => []);
+  return matrixPromise;
+}
 
 let fontsPromise = null;
 function loadFonts() {
@@ -49,7 +59,13 @@ async function fetchFaces(src) {
 // Every location has a probe host: https://{location}.{region}.ping.faceit.com/ (e.g. moscow.eu…),
 // the same one FACEIT's own site measures. One warm-up request opens the connection (DNS + TLS),
 // then the best of 4 timed requests over that connection is the round trip.
-const REGIONS = ['eu', 'us', 'sa', 'oce', 'sea'];
+const REGIONS = ['eu', 'na', 'us', 'sa', 'oce', 'sea'];
+const SEASON10_PROBES = {
+  istanbul: ['turkey', 'eu'], warsaw: ['poland', 'eu'],
+  madrid: ['madrid', 'eu'], bucharest: ['bucharest', 'eu'],
+  seattle: ['seattle', 'na'], newyork: ['newyork', 'na'],
+  losangeles: ['losangeles', 'na'], atlanta: ['atlanta', 'na']
+};
 const regionOf = {};                 // slug -> region that answered
 const pingCache = new Map();         // slug -> { t, ms }
 async function timed(url) {
@@ -64,8 +80,11 @@ async function pingOne(name) {
   if (!slug) return null;
   const hit = pingCache.get(slug);
   if (hit && Date.now() - hit.t < (hit.ms == null ? 600000 : 45000)) return hit.ms;
-  for (const region of regionOf[slug] ? [regionOf[slug]] : REGIONS) {
-    const url = `https://${slug}.${region}.ping.faceit.com/`;
+  const preset = SEASON10_PROBES[slug.replace(/\d+$/, '')];
+  const host = preset?.[0] || slug;
+  const preferred = regionOf[slug] || preset?.[1];
+  for (const region of preferred ? [preferred] : REGIONS) {
+    const url = `https://${host}.${region}.ping.faceit.com/`;
     if ((await timed(url)) == null) continue; // no such host in this region
     regionOf[slug] = region;
     let best = null;
@@ -538,6 +557,13 @@ async function proFlush() {
   }
 }
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === 'replay:open') {
+    if (_sender.tab && _sender.url?.startsWith('https://www.faceit.com/') &&
+        typeof msg.id === 'string' && /^1-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(msg.id)) {
+      chrome.tabs.create({url:chrome.runtime.getURL('src/replay/viewer.html?match=' + msg.id)});
+    }
+    return;
+  }
   if (msg?.type === 'badge:hello') {
     const me = { id: String(msg.id || ''), nickname: String(msg.nickname || '') };
     registrySync(me);
@@ -688,7 +714,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     chrome.runtime.openOptionsPage();
     sendResponse({ ok: true });
   } else if (msg?.type === 'fonts') {
-    loadFonts().then((fonts) => sendResponse({ fonts }));
+    Promise.all([matrixFace(), loadFonts()]).then(([local, remote]) => sendResponse({ fonts: [...local, ...remote] }));
     return true;
   } else if (msg?.type === 'notify') {
     chrome.notifications.create({

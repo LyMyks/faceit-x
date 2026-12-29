@@ -14,6 +14,10 @@
 
 *Комната матча в одной из предыдущих версий FACEIT X.*
 
+## Просмотр демок CS2
+
+В комнате нажмите «Смотреть в FACEIT X», в истории матчей — круглую кнопку рядом с картой. Также можно открыть 2D / 3D из меню расширения. Скачайте демку через FACEIT и перетащите файл .dem, .dem.zst или .dem.gz в плеер. Лимит после распаковки составляет 768 МБ. Для 3D нужен WebGL 2. Модели упрощены, голос доступен для записей с Opus. Плеер работает локально.
+
 ## Что умеет FACEIT X
 
 - **Оценка матча.** Шансы команд с учётом ELO, карты, текущей формы и пати. На вкладке «Шанс» можно посмотреть вклад факторов и сравнить сохранённые предматчевые прогнозы с результатами.
@@ -25,14 +29,14 @@
 
 ### Chrome и Edge
 
-1. Скачайте `faceit-x-chrome-1.1.9.zip` из [релиза v1.1.9](https://github.com/LyMyks/faceit-x/releases/tag/v1.1.9) и распакуйте архив.
+1. Скачайте `faceit-x-chrome-1.1.30.zip` из [релиза v1.1.30](https://github.com/LyMyks/faceit-x/releases/tag/v1.1.30) и распакуйте архив.
 2. Откройте `chrome://extensions` в Chrome или `edge://extensions` в Edge. Включите режим разработчика.
 3. Нажмите «Загрузить распакованное» и выберите папку с файлом `manifest.json`. Откройте или обновите вкладку FACEIT. [Инструкция Chrome](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
 
 ### Firefox
 
 - Для обычной установки используйте [подписанную версию в Firefox Add-ons](https://addons.mozilla.org/ru/firefox/addon/faceit-x-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-%D0%BC%D0%B0%D1%82%D1%87%D0%B5%D0%B9/). Версия в магазине может отличаться от последней сборки на GitHub.
-- Чтобы проверить сборку 1.1.9, распакуйте `faceit-x-firefox-1.1.9.zip` из [релиза v1.1.9](https://github.com/LyMyks/faceit-x/releases/tag/v1.1.9). Откройте `about:debugging#/runtime/this-firefox`, нажмите «Загрузить временное дополнение» и выберите `manifest.json`. Временное дополнение действует до перезапуска Firefox. [Инструкция Mozilla](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)
+- Чтобы проверить сборку 1.1.30, распакуйте `faceit-x-firefox-1.1.30.zip` из [релиза v1.1.30](https://github.com/LyMyks/faceit-x/releases/tag/v1.1.30). Откройте `about:debugging#/runtime/this-firefox`, нажмите «Загрузить временное дополнение» и выберите `manifest.json`. Временное дополнение действует до перезапуска Firefox. [Инструкция Mozilla](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)
 
 ## Обратная связь
 

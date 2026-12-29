@@ -3,7 +3,7 @@
   "default_locale": "ru",
   "name": "__MSG_extName__",
   "short_name": "FACEIT X",
-  "version": "1.1.9",
+  "version": "1.1.30",
   "description": "__MSG_extDesc__",
   "browser_specific_settings": {
     "gecko": {
@@ -22,7 +22,7 @@
     "http://212.80.7.211:20071/*"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
   "background": {
     "scripts": ["src/lib/wpdb.js", "src/background.js"]
@@ -41,7 +41,7 @@
     },
     {
       "matches": ["https://www.faceit.com/*"],
-      "js": ["src/lib/idle.js", "src/lib/i18n.js", "src/lib/fxui.js", "src/lib/analytics.js", "src/lib/api.js", "src/lib/forecast-study.js", "src/content/autoaccept.js", "src/content/automation.js", "src/content/maplobby.js", "src/lib/badgefx.js", "src/content/badge.js", "src/content/history.js", "src/content/lobbyelo.js", "src/content/friendelo.js","src/content/ratingest.js", "src/content/statcolor.js", "src/content/statrend.js", "src/content/todayelo.js", "src/content/main.js"],
+      "js": ["src/lib/idle.js", "src/lib/i18n.js", "src/lib/fxui.js", "src/lib/analytics.js", "src/lib/api.js", "src/lib/forecast-study.js", "src/content/autoaccept.js", "src/content/automation.js", "src/content/maplobby.js", "src/lib/badgefx.js", "src/content/badge.js", "src/content/history.js", "src/content/matchdays.js", "src/content/replay.js", "src/content/lobbyelo.js", "src/content/friendelo.js","src/content/ratingest.js", "src/content/statcolor.js", "src/content/statrend.js", "src/content/todayelo.js", "src/content/main.js"],
       "run_at": "document_idle"
     }
   ],

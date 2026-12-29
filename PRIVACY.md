@@ -7,7 +7,11 @@
 
 [Страница расширения в Firefox Add-ons](https://addons.mozilla.org/ru/firefox/addon/faceit-x-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0-%D0%BC%D0%B0%D1%82%D1%87%D0%B5%D0%B9/)
 
+- Плеер обрабатывает демки и записанные голоса локально. Файлы и звук не отправляются на сервер.
+
 ## English
+
+- Demo files and recorded voice are processed locally. The viewer does not upload them.
 
 - The extension requests match, player and server information from FACEIT. Requests to FACEIT may use the browser's active FACEIT session.
 - The FACEIT X service receives the FACEIT account ID and nickname for badges and usage counts. Disabling the badge removes the nickname from the shared list. Usage counts still apply. FACEIT sign-in requests, reviews and user-submitted content also use the FACEIT X service.

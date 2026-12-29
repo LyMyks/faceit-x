@@ -152,7 +152,7 @@
         : 'Этот значок пока никто не ставил себе из каталога';
     }
     root.innerHTML = L(`<style>
-      .c{position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:12px;width:280px;box-sizing:border-box;padding:12px 14px 14px;border-radius:14px;background:rgba(16,16,19,.72);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.12);color:#fff;
+      .c{position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:12px;width:280px;box-sizing:border-box;padding:12px 14px 14px;border-radius:14px;${FXUI.GLASS_POP};border:1px solid rgba(255,255,255,.12);color:#fff;
         box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 32px rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.06);font:500 11.5px/1.45 "JetBrains Mono",ui-monospace,Consolas,monospace}
       .m{flex:none;position:relative;display:block;width:40px;height:40px;border-radius:9px;overflow:hidden}
       .m::after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -167,7 +167,7 @@
       .t{position:absolute;left:0;bottom:0;height:2px;width:100%;background:#FF3B30;transform-origin:left;animation:t ${CARD_MS}ms linear forwards}
       .c:hover .t{animation-play-state:paused}
       @keyframes t{to{transform:scaleX(0)}}
-    </style><div class="c"><span class="m" style="${esc(glassMask(pic(look.img) || LOGO_BIG))}"><img src="${esc(pic(look.img) || LOGO_BIG)}" alt=""></span><div><b>FACEIT X</b>${tier === 'gold' ? '<span class="tier">популярный</span>' : ''}
+    ${FXUI.MOTION}</style><div class="c"><span class="m" style="${esc(glassMask(pic(look.img) || LOGO_BIG))}"><img src="${esc(pic(look.img) || LOGO_BIG)}" alt=""></span><div><b>FACEIT X</b>${tier === 'gold' ? '<span class="tier">популярный</span>' : ''}
       <p>${self ? 'Это вы. Значок рядом с вашим ником видят другие пользователи FACEIT X. Сменить картинку и эффект — в настройках расширения.' : `${nick ? esc(nick) + ' пользуется' : 'Игрок пользуется'} расширением FACEIT X.`}</p>
       ${fx && fx.id !== 'sparks' ? `<small>Эффект: <em>${esc(fx.name)}</em></small>` : ''}
       ${look.by ? `<small>Автор картинки: <em>${esc(look.by)}</em></small>` : ''}

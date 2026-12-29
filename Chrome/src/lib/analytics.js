@@ -919,7 +919,8 @@
     const q = { ...p, recentRows: before, recent: summarize(before), lifetime: lifetimeBefore(p.lifetime, rows.slice(0, idx + 1)) };
     q.at = row.date || null;   // "today" for the day / d24 / tilt terms is the day of that match
     if (p.accountAgeDays != null && row.date) q.accountAgeDays = Math.max(0, p.accountAgeDays - Math.floor((Date.now() - row.date) / DAY));
-    q.elo = historicalElo ?? (row.elo != null && row.eloDelta != null ? row.elo - row.eloDelta : null);
+    const reconstructedElo = row.elo != null && row.eloDelta != null ? row.elo - row.eloDelta : null;
+    q.elo = historicalElo >= 100 ? historicalElo : reconstructedElo >= 100 ? reconstructedElo : null;
     q.daysSinceLast = before[0]?.date && row.date ? Math.floor((row.date - before[0].date) / DAY) : null;
     q.eloHistory = before.filter((r) => r.elo != null && r.date && row.date && r.date < row.date)
       .map((r) => ({ elo: r.elo, delta: r.eloDelta, date: r.date, matchId: r.matchId }));

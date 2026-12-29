@@ -175,7 +175,7 @@
         .n span{flex:1;min-width:0;color:#cfcfd4}
         .n button{flex:none;border:1px solid var(--line);background:transparent;color:#fff;border-radius:99px;padding:6px 10px;font:600 11px/1 ${MONO};cursor:pointer}
         .n button:hover{border-color:#3a3a3f}.n button.x{padding:6px 8px;color:var(--dim)}
-      </style><div class="n" role="alert"><b>FACEIT<i>X</i></b><span>${esc(e?.message || 'Ошибка')}</span>
+      ${FXUI.MOTION}</style><div class="n" role="alert"><b>FACEIT<i>X</i></b><span>${esc(e?.message || 'Ошибка')}</span>
         <button data-a="retry">Повторить</button><button class="x" data-a="close" aria-label="Закрыть">✕</button></div>`);
       root.addEventListener('click', (ev) => {
         const a = ev.target.closest('[data-a]')?.dataset.a;
@@ -380,51 +380,53 @@
     const shown = new Set(); // nicks whose widget has already faded in (in this room)
 
     const CSS = `:host{all:initial;display:block}
-      .wg{${TOKENS};--bad:#FF6B6B;--red:#FF7A7A;--dim:#8D8D95;
-        container-type:inline-size;box-sizing:border-box;padding:5px 9px 6px;border-radius:9px;
-        ${GLASS};border:1px solid rgba(255,255,255,.1);position:relative;color:var(--text);font:700 12.5px/1 ${MONO};font-variant-numeric:tabular-nums;cursor:default}
-      .row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 4px}
-      .meta{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:17px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.07)}
-      .meta .fl{display:inline-flex;align-items:center;gap:4px;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-      .fl.px{letter-spacing:.6px}
-      .fl.cc{background:transparent;padding-left:0;color:var(--dim)}
-      .fl.cc .cf{margin:0;width:16px;height:11px}
-      .fl.met{color:#fff;background:rgba(255,255,255,.08)}
-      .fl.pt{color:#fff;border-color:rgba(255,255,255,.45)}
-      .fl.note{text-transform:none;letter-spacing:0;color:#ddd;background:transparent;border:1px dashed rgba(255,255,255,.2)}
-      .c{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:0 4px;border-left:1px solid rgba(255,255,255,.07)}
-      .c:first-child{border-left:0}
-      .c.f{flex:none;padding-right:0}
-      .c i{font:600 9px/1.1 ${SANS};font-style:normal;color:var(--dim);text-transform:uppercase;letter-spacing:.2px}
-      .c b{white-space:nowrap}
-      .c small{font-size:9.5px;font-weight:600;color:var(--dim);margin-left:3px}
-      .hi{color:var(--good)}
-      .lo{color:var(--bad)}
-      .dim{color:#6b6b70}
-      .dots{display:flex;gap:2px;align-items:center;height:12px}
-      .dots u{width:5px;height:12px;border-radius:2px;background:var(--bad);opacity:.5}
-      .dots u.w{background:var(--good);opacity:1}
-      .fl{flex:none;margin-left:6px;font:700 9.5px/1 ${SANS};text-transform:uppercase;letter-spacing:.5px;padding:3px 6px;border-radius:5px;border:1px solid transparent;background:rgba(255,255,255,.06);color:#dcdce0;white-space:nowrap}
-      .fl.bad,.fl.warn{background:rgba(255,107,107,.13);color:var(--red)}
-      .fl.good{background:rgba(163,255,60,.13);color:var(--good)}
-      .fl.role{background:#f2f2f4;color:#0b0b0c}
-      .cf{flex:none;width:20px;height:14px;margin-left:6px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+      .wg{${TOKENS};--mid:var(--warn);
+        container-type:inline-size;box-sizing:border-box;padding:7px;border-radius:16px;
+        ${GLASS};border:1px solid var(--line);position:relative;color:var(--text);font:600 12px/1.2 ${SANS};
+        font-variant-numeric:tabular-nums;cursor:default}
+      .wg:hover{border-color:#656566;box-shadow:0 7px 22px #0006,inset 0 1px #ffffff18}
+      .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+      .c{min-width:0;display:grid;align-content:center;justify-items:center;gap:4px;box-sizing:border-box;
+        padding:8px 3px;border-radius:0;background:transparent;border:0;text-align:center}
+      .c i{font:650 8.5px/1.2 ${SANS};letter-spacing:.025em;font-style:normal;color:var(--dim);text-transform:uppercase}
+      .c b{font:750 13px/1.05 ${SANS};font-variant-numeric:tabular-nums}
+      .c i,.c b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .c.rating{border-radius:11px;background:#eeede9;color:#161616;position:relative;overflow:hidden}
+      .c.rating i{color:#514f50}.c.rating .hi{color:#275f26}.c.rating .mid{color:#171717}.c.rating .lo{color:#ae261e}
+      .up .c.rating::after,.down .c.rating::after{content:"";position:absolute;inset:auto 25% 2px;height:2px;border-radius:2px;background:#598940}
+      .down .c.rating::after{background:#e33129}
+      .hi{color:var(--good)}.mid{color:var(--mid)}.lo{color:var(--bad)}.dim{color:var(--dim)}
+      .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px;padding-top:5px;border-top:1px solid var(--line)}
+      .fl{box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;margin:0;max-width:100%;min-height:20px;
+        overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;border-radius:7px;
+        border:1px solid #ffffff12;background:#ffffff09;color:#e3e0e4;font:700 9px/1.2 ${SANS};
+        text-transform:uppercase;letter-spacing:.035em}
+      .fl.cc{background:transparent;color:var(--dim)}
+      .cf{width:14px;height:10px;flex:none;border-radius:2px;object-fit:cover}
       .cf:not([src]){visibility:hidden}
-      .fl.pro{color:#0b0b0c;background:#fff;cursor:pointer;transition:background .12s}.fl.pro:hover{background:#d9d9dc}.fl.pro b{font-weight:400;color:#6b6b70;margin-left:5px}
-      .fl.nt{color:#fff;border-color:rgba(255,255,255,.4);cursor:pointer;transition:border-color .12s,background .12s}.fl.nt:hover{border-color:#fff;background:rgba(255,255,255,.1)}
-      .fl.nt.add{color:var(--dim);border-style:dashed;border-color:rgba(255,255,255,.2);position:absolute;right:0;bottom:0;background:rgba(18,18,21,.94);opacity:0;pointer-events:none;transition:opacity .15s}
-      .wg:hover .fl.nt.add{opacity:1;pointer-events:auto}
-      .fl.met{cursor:pointer;transition:border-color .12s,background .12s}
-      .fl.met:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.12)}
-      .wg::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;
-        background:linear-gradient(90deg,transparent,var(--acc,transparent) 25%,var(--acc,transparent) 75%,transparent)}
-      .wg.up{--acc:var(--good)}.wg.down{--acc:var(--bad)}
-      .sk{display:block;height:13px;border-radius:4px;background:linear-gradient(90deg,#1a1a1e 0%,#2a2a30 40%,#1a1a1e 80%);background-size:200% 100%;animation:fx-sh 1.3s linear infinite}
+      .fl.px{font-family:${MONO}}
+      .fl.bad,.fl.warn{background:#ad373222;border-color:#ff8c8535;color:var(--bad)}
+      .fl.good{background:#283323;border-color:#43533a;color:var(--good)}
+      .fl.role,.fl.pro{color:#ecebe7;background:#303031;border-color:#48484a}
+      .fl.pro b{color:#ddd;font-weight:650}
+      .fl.pt{border-color:#ffffff30}
+      .fl.note{text-transform:none;letter-spacing:0;border-style:dashed}
+      .fl.nt.add{color:var(--dim);border-style:dashed;background:transparent}
+      button.fl{cursor:pointer}
+      button.fl:hover,button.fl:focus-visible{border-color:#fff8;background:#ffffff19;color:#fff}
+      button.fl.pro:hover,button.fl.pro:focus-visible{background:#fff;color:#161519}
+      .form{display:flex;align-items:center;gap:2px;margin-inline-start:auto;padding:3px 4px;
+        border:1px solid #ffffff13;border-radius:7px;background:#111114}
+      .form span{display:grid;place-items:center;width:10px;height:11px;border-radius:2px;
+        color:var(--bad);background:#ad373233;font:700 9px/1 ${MONO}}
+      .form .win{color:var(--good);background:#29442a}
+      .sk{display:block;max-width:100%;height:13px;border-radius:4px;
+        background:linear-gradient(90deg,#ffffff19,#ffffff30 45%,#ffffff19);background-size:200% 100%;
+        animation:fx-sh 1.3s linear infinite}
+      .rating .sk{background-image:linear-gradient(90deg,#18171a16,#18171a30 45%,#18171a16)}
       @keyframes fx-sh{from{background-position:100% 0}to{background-position:-100% 0}}
-      @media (prefers-reduced-motion:reduce){.sk{animation:none}}
-      @container (max-width:435px){.row{grid-template-columns:repeat(4,minmax(0,1fr))}.c:nth-child(5){border-left:0}}
-      @container (max-width:270px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}.c:nth-child(5){border-left:1px solid rgba(255,255,255,.07)}.c:nth-child(3n+1){border-left:0}}
-      @container (max-width:190px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.c:nth-child(even){border-left:1px solid rgba(255,255,255,.07)}.c:nth-child(odd){border-left:0}}`;
+      @container (max-width:290px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      @media (prefers-reduced-motion:reduce){.sk{animation:none}}`;
 
     const nt = (v, g, b) => (v == null || !Number.isFinite(v) ? '' : v >= g ? 'hi' : v <= b ? 'lo' : '');
     const f = (v, d = 2) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(d));
@@ -452,7 +454,8 @@
       };
     }
 
-    // The roster strip keeps every stat visible and wraps to fit each column.
+    // Keep loading and loaded stats in the same six columns.
+    const rosterStatLabels = () => [T('Матчи', 'Matches'), 'WR', 'AVG K', 'K/D', 'ADR', T('Рейтинг', 'Rating')];
     // a pro player (Liquipedia): PRO and the team in the row of marks, the rest in its hint
     const PRO_ROLE = { awp: 'AWP', rifle: 'райфлер', rifler: 'райфлер', igl: 'капитан', entry: 'энтри', entryfragger: 'энтри', lurk: 'люркер', lurker: 'люркер', support: 'саппорт', anchor: 'якорь', coach: 'тренер', 'assistant coach': 'ассистент тренера', analyst: 'аналитик', 'broadcast analyst': 'аналитик трансляций', streamer: 'стример', caster: 'комментатор' };
     function proChip(x) {
@@ -461,13 +464,16 @@
       const retired = /retired|inactive/i.test(x.s || '');
       const hint = [`Про-игрок ${x.n}`, x.name, x.c, x.t ? `команда ${x.t}` : retired ? 'карьера завершена' : 'без команды', roles.join(', '), age ? `${age} лет` : '']
         .filter(Boolean).join(' · ') + ' · нажмите — страница на Liquipedia (данные: Liquipedia, CC-BY-SA)';
-      return `<span class="fl px pro" aria-label="${esc(hint)}">PRO${x.t ? `<b>${esc(x.t.length > 16 ? x.t.slice(0, 15) + '…' : x.t)}</b>` : retired ? '<b>RET</b>' : ''}</span>`;
+      const tag = x.p ? 'button' : 'span';
+      return `<${tag}${x.p ? ' type="button"' : ''} class="fl px pro" aria-label="${esc(hint)}" title="${esc(hint)}">PRO${x.t ? `<b>${esc(x.t.length > 16 ? x.t.slice(0, 15) + '…' : x.t)}</b>` : retired ? '<b>RET</b>' : ''}</${tag}>`;
     }
     function widget(p) {
+      const labels = rosterStatLabels();
       // stats still loading: grey shimmering blanks where the numbers will be
       if (p.loading) {
-        const sk = (label, w) => `<div class="c"><i>${label}</i><span class="sk" style="width:${w}px;animation-delay:${w * 4}ms"></span></div>`;
-        return `<div class="wg"><div class="row">${sk(T('Матчи', 'Matches'), 30)}${sk(T('Победы', 'Win%'), 34)}${sk(T('Ср. убийств', 'Avg kills'), 26)}${sk('K/D', 28)}${sk('ADR', 22)}${sk(T('Ср. рейтинг', 'Avg rating'), 28)}${sk(T('Форма', 'Form'), 20)}</div></div>`;
+        const sk = (label, w, rating) => `<div class="c${rating ? ' rating' : ''}"><i>${label}</i><span class="sk" style="width:${w}px;animation-delay:${w * 4}ms"></span></div>`;
+        const widths = [30, 30, 26, 28, 22, 28];
+        return `<div class="wg"><div class="row">${labels.map((label, index) => sk(label, widths[index], index === 5)).join('')}</div></div>`;
       }
       const r = p.recent, x = extras(p), fs = fsOf(p);
       const matches = p.recentRows || [];
@@ -478,7 +484,8 @@
         ? T(`Средний рейтинг FACEIT за ${p.frt.n} матчей`, `Average FACEIT rating over ${p.frt.n} matches`)
         : rating != null ? T(`Оценка FACEIT X за ${ratings.length} матчей`, `FACEIT X estimate over ${ratings.length} matches`)
         : T('Пока нет данных для рейтинга', 'Rating data unavailable');
-      const c = (label, value, cls = '', o = '', extra = '', title = '') => `<div class="c ${o}"${title ? ` aria-label="${esc(title)}"` : ''}><i>${esc(label)}</i><b class="${cls}">${value}${extra}</b></div>`;
+      const grade = (value, high, low) => nt(value, high, low) || (Number.isFinite(value) ? 'mid' : '');
+      const c = (label, value, tone, title, kind = '') => `<div class="c ${kind}" title="${esc(title)}"><i>${esc(label)}</i><b class="${tone}">${value}</b></div>`;
       const plural = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
       // lower row: flag, role, streak, meetings, party, warnings, note; streak and meetings in pixel text
       const chips = [];
@@ -490,23 +497,28 @@
       if (sn >= 2) chips.push(r.streak > 0
         ? `<span class="fl px good" aria-label="${sn} ${plural(sn, 'победа', 'победы', 'побед')} подряд">W${sn}</span>`
         : `<span class="fl px bad" aria-label="${sn} ${plural(sn, 'поражение', 'поражения', 'поражений')} подряд">L${sn}</span>`);
-      if (x.met) chips.push(`<span class="fl px met" data-mid="${esc(x.met.last.id || '')}" aria-label="${esc(seen.describe(x.met))} · нажмите — все матчи">${[x.met.withN ? `ВМЕСТЕ ${x.met.withN}` : '', x.met.vsN ? `ПРОТИВ ${x.met.vsN}` : ''].filter(Boolean).join(' · ')}</span>`);
+      if (x.met) chips.push(`<button type="button" class="fl px met" data-mid="${esc(x.met.last.id || '')}" aria-label="${esc(seen.describe(x.met))} · нажмите — все матчи">${[x.met.withN ? `ВМЕСТЕ ${x.met.withN}` : '', x.met.vsN ? `ПРОТИВ ${x.met.vsN}` : ''].filter(Boolean).join(' · ')}</button>`);
       if (x.stack) chips.push(`<span class="fl pt" aria-label="Похоже, играют вместе: ${esc(x.stack.mates.join(', '))} — ${x.stack.shared} общих матчей из последних">◆ Пати №${x.stack.no}</span>`);
       // the streak has its own icon now, so its text flags are left out
       for (const fl of p.flags.filter((v) => v.key !== 'hot' && v.key !== 'tilt').slice(0, 3)) chips.push(`<span class="fl ${fl.tone}" aria-label="${esc(fl.hint)}">${esc(fl.label)}</span>`);
       // comments by other players: the count, or a way to write the first one in your own match
-      if (p.notes || (ctx.board?.mine && p.id && p.id !== myAcc?.id)) chips.push(`<span class="fl px nt${p.notes ? '' : ' add'}" aria-label="Отзывы игроков с FACEIT X${p.notes ? `: ${p.notes}` : ''} · нажмите — ${p.notes ? 'читать' : 'написать первый'}">${p.notes ? `ОТЗЫВЫ ${p.notes}` : '+ ОТЗЫВ'}</span>`);
+      if (p.notes || (ctx.board?.mine && p.id && p.id !== myAcc?.id)) chips.push(`<button type="button" class="fl px nt${p.notes ? '' : ' add'}" aria-label="Отзывы игроков с FACEIT X${p.notes ? `: ${p.notes}` : ''} · нажмите — ${p.notes ? 'читать' : 'написать первый'}">${p.notes ? `ОТЗЫВЫ ${p.notes}` : '+ ОТЗЫВ'}</button>`);
       if (x.note) chips.push(`<span class="fl note" aria-label="${esc(x.note.text)}">✎ ${esc(x.note.text.length > 26 ? x.note.text.slice(0, 25) + '…' : x.note.text)}</span>`);
-      // the thin line along the bottom: green — in form, red — slump (by the FX form score)
+      const recentForm = r.form.slice(0, 5);
+      if (recentForm.length) {
+        const results = recentForm.map((win) => win ? T('победа', 'win') : T('поражение', 'loss')).join(', ');
+        const label = T(`Последние матчи (слева — последний): ${results}`, `Recent matches (latest first): ${results}`);
+        chips.push(`<div class="form" role="img" aria-label="${esc(label)}" title="${esc(label)}">${recentForm.map((win) => `<span class="${win ? 'win' : 'loss'}" aria-hidden="true">${win ? '+' : '−'}</span>`).join('')}</div>`);
+      }
+      // The rating tile's indicator shows the player's form relative to their usual level.
       return `<div class="wg ${fs?.tone === 'good' ? 'up' : fs?.tone === 'bad' ? 'down' : ''}">
         <div class="row">
-          ${c(T('Матчи', 'Matches'), count(p.lifetime?.matches), '', '', '',`Всего матчей на FACEIT${p.lifetime?.wr != null ? ` · ${pc(p.lifetime.wr)} побед за всё время` : ''}`)}
-          ${c(T('Победы', 'Win%'), r.n ? pc(r.wr) : '—', r.n >= 5 ? nt(r.wr, 0.58, 0.42) : 'dim', '', r.n ? `<small>${r.n}</small>` : '', `Процент побед за последние ${r.n} матчей (маленькое число) · зелёный от 58%, красный до 42%`)}
-          ${c(T('Ср. убийств', 'Avg kills'), f(averageKills, 1), nt(averageKills, 20, 14), '', '', `Средние убийства за матч (K/D/A ${kda(r)}) · зелёный от 20, красный до 14`)}
-          ${c('K/D', f(r.kd), nt(r.kd, 1.15, 0.9), '', '', `Убийства на смерть за ${r.n} матчей · зелёный от 1.15, красный до 0.90`)}
-          ${c('ADR', f(r.adr, 0), nt(r.adr, 85, 65), '', '', 'Средний урон за раунд · зелёный от 85, красный до 65')}
-          ${c(T('Ср. рейтинг', 'Avg rating'), rating != null && !p.frt ? '≈' + f(rating) : f(rating), nt(rating, 1.1, 0.9), '', '', ratingHint)}
-          ${c(T('Форма', 'Form'), fs ? fs.score : '—', fs ? (fs.tone === 'good' ? 'hi' : fs.tone === 'bad' ? 'lo' : '') : '', '', '', fs ? `Форма FX ${fs.score}/100 — ${fs.grade.toLowerCase()}: ждём рейтинг ≈${fs.pred.toFixed(2)} в ближайших матчах. Полоска внизу карточки: зелёная — в форме, красная — спад` : '')}
+          ${c(labels[0], count(p.lifetime?.matches), '', `Всего матчей на FACEIT${p.lifetime?.wr != null ? ` · ${pc(p.lifetime.wr)} побед за всё время` : ''}`)}
+          ${c(labels[1], r.n ? pc(r.wr) : '—', r.n >= 5 ? grade(r.wr, 0.58, 0.42) : 'dim', `Процент побед за последние ${r.n} матчей · зелёный от 58%, красный до 42%`)}
+          ${c(labels[2], f(averageKills, 1), grade(averageKills, 20, 14), `Средние убийства за матч (K/D/A ${kda(r)}) · зелёный от 20, красный до 14`)}
+          ${c(labels[3], f(r.kd), grade(r.kd, 1.15, 0.9), `Убийства на смерть за ${r.n} матчей · зелёный от 1.15, красный до 0.90`)}
+          ${c(labels[4], f(r.adr, 0), grade(r.adr, 85, 65), 'Средний урон за раунд · зелёный от 85, красный до 65')}
+          ${c(labels[5], rating != null && !p.frt ? '≈' + f(rating) : f(rating), grade(rating, 1.1, 0.9), ratingHint, 'rating')}
         </div>
         ${chips.length ? `<div class="meta">${chips.join('')}</div>` : ''}
       </div>`;
@@ -557,7 +569,7 @@
         host.dataset.fxTip = '';
         host.style.cssText = 'all:initial;position:fixed;top:0;left:0;z-index:2147483002;';
         const root = host.attachShadow({ mode: 'open' });
-        root.innerHTML = L(`<style>${CSS_M}</style><div class="mm"></div>`);
+        root.innerHTML = L(`<style>${CSS_M}${FXUI.MOTION}</style><div class="mm"></div>`);
         box = root.querySelector('.mm');
         box.addEventListener('click', (e) => { if (e.target.closest('.x')) close(); });
         document.documentElement.appendChild(host);
@@ -658,7 +670,7 @@
         host.dataset.fxTip = '';
         host.style.cssText = 'all:initial;position:fixed;top:0;left:0;z-index:2147483002;';
         const root = host.attachShadow({ mode: 'open' });
-        root.innerHTML = L(`<style>${CSS_N}</style><div class="mm"></div>`);
+        root.innerHTML = L(`<style>${CSS_N}${FXUI.MOTION}</style><div class="mm"></div>`);
         box = root.querySelector('.mm');
         box.addEventListener('click', onClick);
         box.addEventListener('input', (e) => {
@@ -772,7 +784,7 @@
         host.style.cssText = 'all:initial;position:fixed;top:0;left:0;z-index:2147483002;';
         const root = host.attachShadow({ mode: 'open' });
         const had = notes.get(p.id)?.text || '';
-        root.innerHTML = `<style>${CSS_B}</style><div class="mm"><div class="hd">${T('Заметка о', 'Note on')}<b>${esc(p.nickname)}</b></div>
+        root.innerHTML = `<style>${CSS_B}${FXUI.MOTION}</style><div class="mm"><div class="hd">${T('Заметка о', 'Note on')}<b>${esc(p.nickname)}</b></div>
           <textarea maxlength="140" placeholder="${T('Что о нём помнить…', 'What to remember…')}"></textarea>
           <div class="fr"><small>${T('Видите только вы', 'Only you see it')} · <span class="n">0</span>/140</small>${had ? `<button class="gh" data-a="del">${T('Удалить', 'Delete')}</button>` : ''}<button data-a="ok">${T('Сохранить', 'Save')}</button></div></div>`;
         document.documentElement.appendChild(host);
@@ -840,7 +852,7 @@
         host.dataset.fxTip = '';
         host.style.cssText = 'all:initial;position:fixed;top:0;left:0;z-index:2147483001;';
         root = host.attachShadow({ mode: 'open' });
-        root.innerHTML = L(`<style>${TIP_CSS}</style><div class="t"></div>`);
+        root.innerHTML = L(`<style>${TIP_CSS}${FXUI.MOTION}</style><div class="t"></div>`);
         box = root.querySelector('.t');
         // the card is live: you can move onto it, scroll it and click a match
         box.addEventListener('mouseenter', () => clearTimeout(hideT));
@@ -940,7 +952,7 @@
           if (!t || t.length > 40 || !byNick.has(t.toLowerCase())) return NodeFilter.FILTER_REJECT;
           const el = n.parentElement;
           if (!el || /^(SCRIPT|STYLE|TITLE|TEXTAREA|INPUT)$/.test(el.tagName)) return NodeFilter.FILTER_REJECT;
-          if (el.closest('#faceit-x-root, [data-fx-strip], [data-fx-tip], [data-fx-board], [contenteditable="true"]')) return NodeFilter.FILTER_REJECT;
+          if (el.closest('#faceit-x-root, [data-fx-strip], [data-fx-tip], [data-fx-board], [contenteditable="true"], nav, aside, header, footer, [role="navigation"], [role="complementary"], [role="dialog"], [role="banner"]')) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
       });
@@ -981,21 +993,49 @@
 
     function apply() {
       if (!settings.inlineStats || !byNick.size || !isOverview()) { inline.remove(); board.remove(); teamHeads.remove(); return; }
-      const found = [];
+      cards.clear();
+      const candByNick = new Map();
       for (const [nick, els] of nickNodes()) {
-        const p = byNick.get(nick);
-        // the roster card is the one that also shows the player's ELO; chat lines etc. don't
-        let card = null, nickEl = null;
+        const list = [];
+        const seenCards = new Set();
         for (const el of els) {
           const c = findCard(el);
-          if (!c) continue;
-          if (p.elo != null && c.textContent.includes(String(p.elo))) { card = c; nickEl = el; break; }
-          if (!card) { card = c; nickEl = el; }
+          if (!c || seenCards.has(c)) continue;
+          const r = c.getBoundingClientRect();
+          if (r.width < 160 || r.height < 36) continue;
+          seenCards.add(c);
+          list.push({ card: c, nickEl: el, left: r.left });
         }
-        if (!card) continue;
-        nickFlag(nickEl, p);
-        cards.set(nick, card);
-        found.push([nick, p, card]);
+        if (list.length) candByNick.set(nick, list);
+      }
+      // Roster cards live in vertical columns (team A & team B). Cluster candidates by x-position so stray
+      // mentions (e.g. the user's own profile in FACEIT's left sidebar or chat) are ignored.
+      const colCounts = [];
+      for (const list of candByNick.values()) {
+        const xs = [...new Set(list.map((c) => Math.round(c.left / 24) * 24))];
+        for (const x of xs) {
+          const g = colCounts.find((k) => Math.abs(k.x - x) <= 40);
+          if (g) g.n++;
+          else colCounts.push({ x, n: 1 });
+        }
+      }
+      const rosterCols = colCounts.filter((g) => g.n >= 2).map((g) => g.x);
+      const inRosterCol = (c) => !rosterCols.length || rosterCols.some((x) => Math.abs(c.left - x) <= 48);
+
+      const found = [];
+      for (const [nick, list] of candByNick) {
+        const p = byNick.get(nick);
+        const pool = rosterCols.length ? list.filter(inRosterCol) : list;
+        if (!pool.length) continue;
+        // Prefer the candidate that also shows the player's ELO (ignoring whitespace like "1 863")
+        const eloStr = p.elo != null ? String(p.elo) : null;
+        const pick = (eloStr && pool.find((c) => c.card.textContent.replace(/\s+/g, '').includes(eloStr))) || pool[0];
+        nickFlag(pick.nickEl, p);
+        cards.set(nick, pick.card);
+        found.push([nick, p, pick.card]);
+      }
+      for (const nick of [...placed.keys()]) {
+        if (!cards.has(nick)) unplace(nick);
       }
       // a horizontal strip of players (not the two roster columns): not our layout, stay out of it
       const tops = found.map(([, , c]) => Math.round(c.getBoundingClientRect().top / 6));
@@ -1004,7 +1044,7 @@
         const prev = placed.get(nick);
         if (prev && prev.card === card && (prev.failed || prev.host.isConnected)) {
           // FACEIT's rating came after the widget was drawn: draw it again with the rating
-          if (prev.host && (prev.player !== p || prev.frt !== p.frt)) { prev.player = p; prev.frt = p.frt; prev.host.shadowRoot.innerHTML = L(`<style>${CSS}</style>${widget(p)}`); }
+          if (prev.host && (prev.player !== p || prev.frt !== p.frt)) { prev.player = p; prev.frt = p.frt; prev.host.shadowRoot.innerHTML = L(`<style>${CSS}${FXUI.MOTION}</style>${widget(p)}`); }
           if (prev.host) align(prev);
           continue;
         }
@@ -1013,7 +1053,7 @@
         let host = document.createElement('div');
         host.dataset.fxStrip = nick;
         host.style.cssText = 'all:initial;display:block;box-sizing:border-box;margin:6px 0 12px;flex:none;align-self:flex-start;grid-column:1/-1;';
-        host.attachShadow({ mode: 'open' }).innerHTML = L(`<style>${CSS}</style>${widget(p)}`);
+        host.attachShadow({ mode: 'open' }).innerHTML = L(`<style>${CSS}${FXUI.MOTION}</style>${widget(p)}`);
         const at = slot(card);
         at.after(host);
         // the card sits in a layout we can't extend downwards: drop the widget
@@ -1037,7 +1077,7 @@
               notesMenu.toggle(p, nt, async () => {
                 const r = await noteAsk({ type: 'notes:count', id: p.id });
                 p.notes = r?.data | 0;
-                if (host?.isConnected) host.shadowRoot.innerHTML = L(`<style>${CSS}</style>${widget(p)}`);
+                if (host?.isConnected) host.shadowRoot.innerHTML = L(`<style>${CSS}${FXUI.MOTION}</style>${widget(p)}`);
               });
               return;
             }
@@ -1050,9 +1090,9 @@
           });
           // double click → your note about this player
           host.addEventListener('dblclick', (e) => {
-            if (!settings.notes || p.loading) return;
+            if (!settings.notes || p.loading || e.composedPath().some((el) => el.tagName === 'BUTTON')) return;
             e.preventDefault(); tip.hideNow();
-            noteBox.open(p, host, () => { if (host?.isConnected) host.shadowRoot.innerHTML = L(`<style>${CSS}</style>${widget(p)}`); });
+            noteBox.open(p, host, () => { if (host?.isConnected) host.shadowRoot.innerHTML = L(`<style>${CSS}${FXUI.MOTION}</style>${widget(p)}`); });
           });
           align(entry);
         }
@@ -1089,7 +1129,7 @@
         host.dataset.fxVeto = key;
         host.shadowRoot.innerHTML = L(`<style>.v{display:inline-flex;align-items:center;gap:5px;font:700 10px/1 ${MONO};color:#fff;padding:3px 7px;border-radius:99px;
           border:1px solid rgba(255,255,255,.16);background:rgba(10,10,12,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);white-space:nowrap}.v.hi{color:#A3FF3C}.v.lo{color:#FF4D4D}.v i{font:700 9px/1 ${SANS};font-style:normal;letter-spacing:.5px}
-          .v.ban{border-color:rgba(255,59,48,.6)}.v.ban i{color:#FF3B30}.v.pick{border-color:#fff}</style>
+          .v.ban{border-color:rgba(255,59,48,.6)}.v.ban i{color:#FF3B30}.v.pick{border-color:#fff}${FXUI.MOTION}</style>
           <span class="v ${diff < 0 ? 'lo' : diff > 0 ? 'hi' : ''} ${tag.toLowerCase()}" aria-label="${esc(d.colA)} ${pct(r.a.wr)} · ${esc(d.colB)} ${pct(r.b.wr)}">${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${Math.abs(diff)}%${tag ? `<i>${tag === 'BAN' ? T('БАНЬ', 'BAN') : T('БЕРИ', 'PICK')}</i>` : ''}</span>`);
       }
     }
@@ -1104,8 +1144,8 @@
 
     // ---- Match Dashboard: a compact tabbed widget in the empty centre column between the rosters ----
     const board = (() => {
-      let data = null, host = null, dirty = true, tab = null, tabFor = null, below = false, hoisted = null, hoistH = 0, noHoist = false;
-      let hov = null, pin = null;   // the "why" row opened by a click (hov: none — opening is by click only)
+      let data = null, host = null, dirty = true, tab = null, tabFor = null, below = false;
+      let pin = null; // the open forecast factor, retained across data refreshes
       // only overflow:hidden/clip really cuts content off; a scroll container (auto/scroll) just scrolls —
       // FACEIT's whole page lives in one, and leaving it would squeeze the rosters
       const clipsContent = (el) => /hidden|clip/.test(getComputedStyle(el).overflowY);
@@ -1122,185 +1162,215 @@
         }
         return false;
       }
-      const BOARD_CSS = `:host{all:initial;display:block}
-        .wrap{${TOKENS};box-sizing:border-box;color:var(--text);font:500 12px/1.35 ${MONO};font-variant-numeric:tabular-nums;
-          ${GLASS};border:1px solid var(--line);border-radius:16px;padding:12px 14px 13px}
-        .top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-        .logo{font:700 11px/1 ${PIX};letter-spacing:1px}.logo i{font-style:normal;color:var(--red)}
-        .st{font:600 9.5px/1 ${SANS};text-transform:uppercase;color:var(--dim);letter-spacing:.5px;padding:4px 8px;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+      const BOARD_CSS = `
+        :host{all:initial;display:block}
+        .wrap{
+          ${TOKENS};--paper:#efeee9;--ink:#151515;--muted:var(--dim);--stroke:var(--line);
+          --mid:var(--warn);
+          container-type:inline-size;box-sizing:border-box;padding:14px;color:var(--text);
+          font:500 12px/1.45 ${SANS};font-variant-numeric:tabular-nums;
+          ${GLASS};border:1px solid var(--stroke);border-radius:20px;
+        }
+        .wrap *,.wrap *::before,.wrap *::after{box-sizing:border-box}
+        .wrap button{font:inherit}
+        .top{display:flex;align-items:center;gap:8px;margin-bottom:12px;min-height:32px}
+        .logo{flex:none;font:400 17px/1 "FX Matrix",${MONO};letter-spacing:0}
+        .logo i{color:var(--accent);margin-left:3px;font:400 1em/1 "FX Matrix",${MONO}}
         .sp{flex:1}
-        .ic{width:26px;height:26px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;
-          font:600 12px/1 ${MONO};display:grid;place-items:center;padding:0;transition:background .15s,color .15s,border-color .15s}
-        .ic:hover{color:#fff;border-color:#3a3a3f}.ic.ok,.ic:active{background:var(--red);border-color:var(--red);color:#fff}
-        .tabs{display:flex;gap:2px;border:1px solid var(--line);border-radius:99px;padding:3px;margin-bottom:12px}
-        .tabs button{flex:1;border:0;background:transparent;color:var(--dim);font:600 9.5px/1 ${SANS};text-transform:uppercase;letter-spacing:.6px;padding:7px 2px;border-radius:99px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}
-        .tabs button:hover{color:#fff}
-        .tabs button.on{background:#fff;color:#000}
-        .fx-study{margin-top:12px;padding:8px 0 2px;border-top:1px solid rgba(255,255,255,.1);font-size:11px}
-        .fx-study summary{cursor:pointer;color:var(--text)}
-        .fx-study table{width:100%;border-collapse:collapse;margin:6px 0;font-variant-numeric:tabular-nums}
-        .fx-study td,.fx-study th{padding:3px 2px;text-align:right;border-bottom:1px solid rgba(255,255,255,.07)}
+        .st{
+          display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0;
+          padding:4px 8px;border:1px solid var(--stroke);border-radius:8px;
+          color:#d5cfd4;font-size:10px;font-weight:650
+        }
+        .st span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .st::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:#a5a0a5}
+        .st.live::before{background:var(--red);box-shadow:0 0 7px #ff554d80}
+        button.ic{
+          width:31px;height:31px;flex:none;display:grid;place-items:center;padding:0;
+          border:1px solid var(--stroke);border-radius:10px;background:#272728;color:var(--text);cursor:pointer;font-size:14px
+        }
+        button.ic:hover{border-color:#686066;background:#302d31}
+        button.ic.ok{border-color:var(--paper);background:var(--paper);color:var(--ink)}
+        .tabs{display:flex;gap:3px;padding:4px;margin-bottom:13px;border:1px solid var(--stroke);border-radius:99px;background:#101011}
+        .tabs button{
+          flex:1;min-width:0;padding:8px 2px;border:0;border-radius:99px;color:#c0bbbf;background:transparent;
+          font:720 11px/1.2 ${SANS};cursor:pointer
+        }
+        .tabs button:hover{background:#333334;color:var(--text)}
+        .tabs button.on{background:var(--paper);color:var(--ink);box-shadow:0 2px 6px #0005}
+        .pane{display:none;max-height:min(65vh,680px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}.pane.on{display:block}
+        .lb{color:var(--muted);font:680 10px/1.2 ${SANS};letter-spacing:.045em;text-transform:uppercase}
+        .hi{color:var(--good)}.lo{color:var(--bad)}
+        .note{margin:10px 0 0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+        .fx-study{
+          margin-top:12px;padding:9px 10px;border:1px solid var(--stroke);border-radius:10px;
+          background:#131314;font-size:10px;overflow-wrap:anywhere
+        }
+        .fx-study summary{cursor:pointer;color:var(--text);font-size:11px;font-weight:660}
+        .fx-study h4{margin:10px 0 3px;font-size:11px}
+        .fx-study table{width:100%;border-collapse:collapse;margin:6px 0}
+        .fx-study td,.fx-study th{padding:4px 2px;text-align:right;border-bottom:1px solid var(--stroke)}
         .fx-study td:first-child,.fx-study th:first-child{text-align:left}
-        .fx-study h4{margin:9px 0 3px;font-size:11px}
-        .pane{display:none}.pane.on{display:block}
-        .lb{font:600 9.5px/1 ${SANS};color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
-        .names{display:flex;justify-content:space-between;gap:8px}
-        .tn{font:700 10px/1.2 ${MONO};color:var(--dim);text-transform:uppercase;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%}
-        .tn em{font-style:normal;color:var(--red)}
-        .vs{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}
-        .big{font:400 28px/1 ${PIX}}
-        .big small{font-size:12px;color:var(--dim);margin-left:1px}
-        .big.dim{color:#4d4d52}
-        /* ШАНС (2026-11-09, "terminal" variant): a status line, the two shares big at the edges over a thin
-           ticked rail, the factors as rows with a delta chip, sorted by weight, deciding ones above the minor */
-        .cs-st{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px dashed var(--line);font-size:10.5px;color:#cfcfd4}
-        .cs-st>span:first-child{min-width:0}
-        .cs-st b{color:#fff}.cs-st b.ok{color:var(--good)}.cs-st b.miss{color:var(--red)}
-        .cs-rc{margin-left:4px;padding:1px 6px;border:1px solid var(--line);border-radius:99px;font-size:9px;color:var(--dim);cursor:help;white-space:nowrap}
-        .cs-eq{flex:none;font:600 9px/1 ${SANS};letter-spacing:.5px;text-transform:uppercase;padding:4px 7px;border:1px dashed #4a4a50;border-radius:99px;color:#ddd;white-space:nowrap}
-        .cs-eq.up{border:1px solid var(--good);color:var(--good)}.cs-eq.down{border:1px solid var(--bad);color:var(--bad)}
-        .cs-bal{padding:14px 0 4px}
-        .cs-nums{display:flex;justify-content:space-between;align-items:flex-end}
-        .cs-n{font:400 38px/.9 ${PIX};letter-spacing:-2px;color:#fff}
-        .cs-n small{font-size:14px;letter-spacing:0;margin-left:2px;color:inherit}
-        .cs-n.a{color:var(--good)}.cs-n.b{color:var(--bad)}
-        .cs-who{display:flex;justify-content:space-between;gap:8px;margin:7px 0 9px}
-        .cs-who .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%}
-        .cs-rail{position:relative;height:34px}
-        .cs-lead{position:absolute;top:0;bottom:12px;border-radius:5px;opacity:.55;background-size:6px 6px}
-        .cs-lead.l{left:0;background-image:radial-gradient(var(--good) .9px,transparent 1.2px);-webkit-mask:linear-gradient(270deg,transparent,#000 30%);mask:linear-gradient(270deg,transparent,#000 30%)}
-        .cs-lead.r{right:0;background-image:radial-gradient(var(--bad) .9px,transparent 1.2px);-webkit-mask:linear-gradient(90deg,transparent,#000 30%);mask:linear-gradient(90deg,transparent,#000 30%)}
-        .cs-ln{position:absolute;left:0;right:0;top:11px;height:1px;background:#3a3a40}
-        .cs-tk{position:absolute;left:0;right:0;top:7px;height:9px;background:repeating-linear-gradient(90deg,#3a3a40 0 1px,transparent 1px 10%)}
-        .cs-mid{position:absolute;left:50%;top:3px;width:1px;height:17px;background:#77777d}
-        .cs-mk{position:absolute;top:0;width:2px;height:23px;background:#fff;transform:translateX(-1px);transition:left .7s cubic-bezier(.2,.8,.2,1)}
-        .cs-mk::after{content:"";position:absolute;left:-4px;top:-5px;border:5px solid transparent;border-top-color:#fff}
-        .cs-lab{position:absolute;top:26px;left:0;right:0;display:flex;justify-content:space-between;font-size:8.5px;color:#55555a}
-        .cs-sec{display:flex;align-items:center;gap:8px;margin:12px 0 2px}
-        .cs-sec hr{flex:1;margin:0;border:0;border-top:1px dashed #2c2c31}
-        .wy.cs{border-bottom:1px solid #1a1a1d}
-        .cs-rh{display:grid;grid-template-columns:46px minmax(0,1fr) 54px 6px;align-items:center;gap:9px;padding:8px 0}
-        .cs-chip{font:800 10.5px/1 ${MONO};padding:5px 0;border-radius:6px;text-align:center;border:1px solid currentColor;white-space:nowrap}
+
+        .cs-bal{
+          padding:12px 12px 11px;border-radius:18px;background:var(--paper);color:var(--ink)
+        }
+        .cs-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+        .cs-side{position:relative;min-width:0;padding:2px 6px 8px;display:grid;gap:8px}
+        .cs-side.away{text-align:right;border-inline-start:1px solid #cdcac3}
+        .cs-side .lb{display:flex;align-items:center;gap:5px;color:#494844}
+        .cs-side.away .lb{justify-content:end}
+        .cs-side[data-tone="hi"] .cs-n{color:#24682c}.cs-side[data-tone="lo"] .cs-n{color:#a72924}.cs-side[data-tone="mid"] .cs-n{color:#735717}
+        .cs-side .lb span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+        .cs-side.leads .lb::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#3e803c}
+        .cs-n{font:400 clamp(29px,11cqi,47px)/1 "FX Matrix",${MONO};letter-spacing:0}
+        .cs-n small{font-size:.46em;margin-left:2px;letter-spacing:0}
+        .cs-rail{
+          position:relative;height:12px;margin:6px 0 0;
+          background:radial-gradient(circle,#a9a69e 1.15px,transparent 1.6px) left center / 6px 6px
+        }
+        .cs-fill{
+          position:absolute;inset:0 auto 0 0;
+          background:radial-gradient(circle,#222 1.2px,transparent 1.65px) left center / 6px 6px
+        }
+        .cs-mid{position:absolute;top:-2px;bottom:-2px;left:50%;border-left:1px solid #bbb7ad}
+        .cs-mk{position:absolute;top:-2px;width:3px;height:16px;border-radius:2px;background:#cc3027;transform:translateX(-50%)}
+        .cs-st{
+          display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin:8px 0 13px;
+          padding:8px 9px;border:1px solid var(--stroke);border-radius:10px;
+          color:#d1cbd0;background:#202021;font-size:11px
+        }
+        .cs-st>span:first-child{flex:1 1 155px;min-width:0;overflow-wrap:anywhere}
+        .cs-st b{color:var(--text)}.cs-st b.ok{color:var(--good)}.cs-st b.miss{color:var(--bad)}
+        .cs-rc{color:var(--muted);cursor:help;text-decoration:underline dotted;text-underline-offset:2px}
+        .cs-eq{padding:3px 7px;border-radius:6px;background:#343035;color:#ede8e9;font-weight:650;line-height:1.2}
+        .cs-eq.up{color:var(--good);background:#353535}.cs-eq.down{color:var(--bad);background:#39282b}
+        .cs-sec{display:flex;align-items:center;gap:7px;margin:12px 0 6px}
+        .cs-sec .lb:last-child{margin-left:auto;background:#302c31;border-radius:5px;padding:3px 5px}
+        .cs-minor{margin-top:8px}
+        .cs-minor summary{cursor:pointer;padding:7px 8px;margin:0;border:1px solid var(--stroke);border-radius:9px;background:#1d1b1e}
+        .cs-minor summary::before{content:"›";font-size:15px;line-height:1;color:#c7c0c6;transition:rotate .18s}
+        .cs-minor[open] summary::before{rotate:90deg}
+        .wy{min-width:0;border-bottom:1px solid var(--stroke);border-radius:0;margin:0;background:transparent;transition:background .18s}
+        .wy.has:hover,.wy.open{background:#262627}
+        .cs-rh,.wy button.cs-rh{
+          display:grid;grid-template-columns:42px minmax(0,1fr) 54px 7px;align-items:center;
+          gap:8px;width:100%;padding:7px;border:0;border-radius:9px;background:none;color:inherit;text-align:start
+        }
+        button.cs-rh{cursor:pointer}
+        .cs-chip{padding:5px 0;border:1px solid #4b454c;border-radius:6px;font:750 11px/1 ${MONO};text-align:center;white-space:nowrap}
         .cs-chip.a{color:var(--good)}.cs-chip.b{color:var(--bad)}
-        .cs-chip.f.a{background:var(--good);border-color:var(--good);color:#000}.cs-chip.f.b{background:var(--bad);border-color:var(--bad);color:#000}
-        .cs-t{min-width:0;font-size:11px;color:#e4e4e8}
+        .cs-chip.f.a{background:#293a28;border-color:#425c3d}
+        .cs-chip.f.b{background:#3e2a2d;border-color:#684449}
+        .cs-t{min-width:0;color:var(--text);font-size:11.5px;font-weight:690}
         .cs-t span,.cs-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .cs-t small{font-size:9px;color:#5d5d62;margin-top:2px}
-        .wy.minor .cs-t>span{color:#9a9aa0}
-        .cs-sp{display:block;width:54px;height:18px;overflow:visible}
-        .cs-ar{width:0;height:0;border:3.5px solid transparent;border-left-color:#5d5d62;border-right-width:0;transition:transform .35s}
-        .wy.open .cs-ar{transform:rotate(90deg);border-left-color:#fff}
+        .cs-t small{margin-top:2px;color:var(--muted);font-size:10px;font-weight:500}
+        .cs-sp{display:block;max-width:100%;height:auto;overflow:visible}
+        .cs-ar{color:#c6bdc2;font:650 15px/1 ${SANS};transition:rotate .18s}
+        .wy.open .cs-ar{rotate:90deg}
         .wy:not(.has) .cs-ar{visibility:hidden}
-        .grow .wy.cs{animation:fx-csin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--r,0) * 40ms)}
-        @keyframes fx-csin{from{opacity:0;transform:translateY(4px)}}
-        @media (prefers-reduced-motion:reduce){.grow .wy.cs{animation:none}.cs-mk{transition:none}}
-        .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-        .kv div{border:1px solid var(--line);border-radius:10px;padding:7px 8px;min-width:0}
-        .kv b{display:block;font-size:12.5px;font-weight:700;margin-top:6px;white-space:nowrap}
-        .kv em{display:block;font-style:normal;font-size:11px;color:#5d5d62;margin-top:2px;white-space:nowrap}
-        .fx{display:grid;grid-template-columns:minmax(0,1fr) 71px 36px;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:#cfcfd4}
-        .fx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .fx b{text-align:right;color:#fff;font-size:11px}
-        .fx.dim,.fx.dim b{color:var(--dim)}
-        .wh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;padding-top:10px;border-top:1px dashed var(--line)}
-        .wh em{font:500 10px/1 ${MONO};font-style:normal;color:#5d5d62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .fx.why{grid-template-columns:minmax(0,1fr) 92px 34px;margin-top:8px}
-        .fx.why b.hi{color:var(--good)}.fx.why b.lo{color:var(--bad)}
-        .fx .wb{position:relative;overflow:visible;height:6px;border-radius:3px;background:#1c1c20}
-        .wb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#3a3a3f}
-        .wb i{position:absolute;top:0;bottom:0;border-radius:3px}
-        .wb i.a{background:var(--good)}.wb i.b{background:var(--bad)}
-        /* the bars grow out of the centre line when the pane opens (fill) */
-        .wb i.a{transform-origin:right}.wb i.b{transform-origin:left}
-        .grow .wb i{animation:fx-wgrow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--r,0) * 90ms)}
-        @keyframes fx-wgrow{from{transform:scaleX(0)}}
-        /* a row's details: it opens downwards, the players slide in one by one, their bars grow */
-        .wy{border-radius:8px;margin:0 -6px;padding:0 6px;transition:background .4s}
-        .wy.has{cursor:pointer}
-        .wy.has .fx.why span::after{content:"";display:inline-block;width:0;height:0;margin-left:6px;vertical-align:1px;border:3px solid transparent;border-left-color:#5d5d62;border-right-width:0;transition:transform .45s}
-        .wy.open{background:rgba(255,255,255,.035)}
-        .wy.open .fx.why span::after{transform:rotate(90deg);border-left-color:#fff}
-        .wd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}
+        .wd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.2,.8,.2,1)}
         .wd>div{overflow:hidden;min-height:0}
         .wy.open .wd{grid-template-rows:1fr}
-        .wu{display:flex;justify-content:space-between;gap:8px;padding:9px 2px 0;font:600 9px/1 ${SANS};letter-spacing:.5px;text-transform:uppercase;color:#5d5d62}
-        .wu b{color:#cfcfd4;font-weight:400}
-        .wg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:7px 0 9px}
-        .wc{min-width:0;padding:8px 9px 9px;border:1px solid #1f1f23;border-radius:9px;background:rgba(255,255,255,.02)}
-        .wt{display:flex;justify-content:space-between;gap:6px;padding-bottom:5px;margin-bottom:2px;border-bottom:1px dashed var(--line);font:600 9px/1 ${SANS};letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
-        .wt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wt b{color:#fff;font-weight:400;font-size:9px}
-        .wp{margin-top:8px;opacity:0;transform:translateY(5px);transition:opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1);transition-delay:0s}
-        .wy.open .wp{opacity:1;transform:none;}.wy.open .wp.no{opacity:.4}.wy.open .wp{transition-delay:calc(var(--i) * 45ms + 100ms)}
-        .wp div{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:#cfcfd4}
-        .wp>div{align-items:center}.wp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.wp b{color:#fff;font-size:10px;font-weight:700;white-space:nowrap;padding:2px 6px;border-radius:99px;background:rgba(255,255,255,.05);font-variant-numeric:tabular-nums}
-        .wp u{display:block;height:2px;margin-top:4px;border-radius:2px;background:#232327;text-decoration:none;overflow:hidden}
-        .wp u i{display:block;height:100%;width:0;border-radius:2px;background:#6a6a70;transition:width .8s cubic-bezier(.2,.8,.2,1);transition-delay:0s}
-        .wp u i.a{background:var(--good)}.wp u i.b{background:var(--bad)}.wp b.a{color:var(--good);background:rgba(163,255,60,.1)}.wp b.b{color:var(--bad);background:rgba(255,77,77,.1)}.wt b.a{color:var(--good)}.wt b.b{color:var(--bad)}
-        .wy.open .wp u i{width:var(--w);transition-delay:calc(var(--i) * 45ms + 220ms)}
-        .wp em{display:block;margin-top:3px;font-style:normal;font-size:8.5px;color:#5d5d62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .wy.now .wd,.wy.now .wp,.wy.now .wp u i{transition:none!important}
-        @media (prefers-reduced-motion:reduce){.wd,.wp,.wp u i{transition:none!important}.grow .wb i{animation:none}}
-        .adv{display:flex;align-items:center;justify-content:center;gap:2px}
-        .adv u{width:5px;height:10px;border-radius:2px;background:#2a2a2e}
-        .adv u.a{background:var(--good)}.adv u.b{background:var(--bad)}
-        .adv s{width:1px;height:10px;background:#3a3a3f;margin:0 3px}
-        .res{display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:#cfcfd4}
-        .res::before{content:"";width:6px;height:6px;border-radius:50%;background:#4a4a4f;flex:none}
-        .res.ok::before{background:#fff}.res.miss::before{background:var(--red)}
-        .res.top{margin:0 0 10px;padding:0 0 9px;border-top:0;border-bottom:1px dashed var(--line)}
-        .res .rc{margin-left:6px;padding:1px 6px;border:1px solid var(--line);border-radius:99px;font-size:9.5px;color:var(--dim);cursor:help}
-        .res b{color:#fff}.res.miss b.v{color:var(--red)}
-        .acc{margin-top:8px;font-size:10.5px;color:#5d5d62}
-        .vd{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:9.5px;color:#7a7a80}
-        .vd b{font:400 6.5px/1 ${PIX};letter-spacing:.6px;text-transform:uppercase;padding:3px 6px;border-radius:99px;border:1px solid #3a3a3f;color:#fff;white-space:nowrap}
-        .vd.up b{background:#fff;color:#000;border-color:#fff}
-        .vd.down b{border-color:rgba(255,59,48,.6);color:var(--red)}
-        .acc b{color:#fff}
-        .mh,.mr{display:grid;grid-template-columns:minmax(0,1fr) 34px 71px 34px;gap:6px;align-items:center}
-        .mh{padding:0 8px 6px}.mh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .wu{display:flex;justify-content:space-between;gap:6px;padding:4px 8px;color:var(--muted);font-size:10px}
+        .wu b{color:var(--text)}
+        .wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:2px 7px 7px}
+        .wc{min-width:0;padding:7px;border:1px solid var(--stroke);border-radius:8px;background:#131314}
+        .wt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;border-bottom:1px solid var(--stroke);padding-bottom:5px;color:#ddd5dc;font-size:10px}
+        .wt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .wt b{font:700 10px/1.3 ${MONO}}
+        .wp{margin-top:6px}
+        .wp>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 4px;font-size:10px}
+        .wp span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .wp b{font:700 9.5px/1.4 ${MONO};white-space:nowrap}
+        .wp u{display:block;height:3px;margin-top:3px;border-radius:3px;background:#373138;overflow:hidden}
+        .wp u i{display:block;height:100%;width:var(--w);border-radius:2px;background:#938993}
+        .wp u i.a{background:var(--good)}.wp u i.b{background:var(--bad)}
+        .wp b.a,.wt b.a{color:var(--good)}.wp b.b,.wt b.b{color:var(--bad)}
+        .wp em{display:block;margin-top:2px;font-style:normal;font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+
+        .mh,.mr{display:grid;grid-template-columns:minmax(0,1fr) 34px 67px 34px;gap:6px;align-items:center}
+        .mh{padding:0 9px 7px}
+        .mh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         .mh .r,.mr .r{text-align:right}.mh .m{text-align:center}
-        .mr{padding:7px 8px;border:1px solid var(--line);border-radius:10px;margin-top:4px}
-        .mr.on{border-color:rgba(255,59,48,.65);background:rgba(255,59,48,.05)}
+        .mr{
+          min-height:41px;padding:7px 9px;border-bottom:1px solid var(--stroke);
+          background:transparent
+        }
+        .mr.on{border-radius:9px;background:#292020;box-shadow:inset 3px 0 var(--red)}
         .nm{min-width:0}
-        .mn{display:block;font:700 9.5px/1 ${PIX};letter-spacing:.5px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .tg{display:flex;align-items:center;gap:4px;margin-top:4px;font:600 9px/1 ${SANS};letter-spacing:.5px;color:#ddd}
-        .tg.ban{color:var(--dim)}
-        .tg.play{color:var(--red)}
-        .tg.play::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red)}
-        .mr .v{font-weight:700;font-size:11.5px;white-space:nowrap}
-        .cmp{display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
-        .cmp.hd{border-top:0;padding-top:0}
-        .cmp i{font:600 9.5px/1 ${SANS};font-style:normal;color:var(--dim);letter-spacing:.8px;text-align:center;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .cmp b{font-weight:700;font-size:12.5px;white-space:nowrap}.cmp b.r{text-align:right}
-        .cmp b small{font-size:9.5px;color:var(--dim);font-weight:500;margin-left:3px}
-        .cmp.hd b{font:700 10px/1.2 ${MONO};color:var(--dim);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis}
-        .hi{color:var(--good)}
-        .lo{color:var(--bad)}
-        .note{margin-top:10px;font-size:10.5px;color:#7d7d85}
-        .pties{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
-        .pty{margin-top:7px;font-size:11px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .pty .lb{display:block;margin-bottom:3px}
-        .pty em{font-style:normal;color:var(--dim)}
-        .rh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px}
-        .rh .res{font:800 15px/1 ${MONO};margin:0;padding:0;border:0;display:inline;color:inherit}
-        .rh .res::before{display:none}
-        .rc{font:700 10.5px/1 ${MONO};padding:5px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
-        .rc.hi{border-color:rgba(163,255,60,.45)}.rc.lo{border-color:rgba(255,77,77,.5)}
-        .rme{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}
-        .rme b{font:800 26px/1 ${MONO}}
-        .rme span{font-size:11px;color:var(--dim)}
-        .rl{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:11px;color:#cfcfd4}
-        .rl li{position:relative;padding-left:14px}
-        .rl li::before{content:"\\25CF";position:absolute;left:0;top:0;width:9px;text-align:center;font-size:7px;line-height:16px;color:#4a4a4f}
-        .rl li.hi::before{content:"\\25B2";color:var(--good)}.rl li.lo::before{content:"\\25BC";color:var(--bad)}
-        .rb{display:grid;grid-template-columns:minmax(0,1fr) 78px 34px;gap:8px;align-items:center;margin-top:6px;font-size:11px}
-        .rb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cfcfd4}
-        .rb.me span{color:#fff;font-weight:700}
-        .rb u{display:block;height:6px;border-radius:99px;background:#2a2a2e;position:relative;text-decoration:none}
-        .rb u i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:#e6e6e8}
-        .rb.me u i{background:var(--good)}
-        .rb b{text-align:right}
-        .tg.opp{color:#ffd27a}.tg.opp.keep{color:#9ad4ff}`;
+        .mn{display:block;font:760 13px/1.15 ${SANS};overflow-wrap:anywhere}
+        .tg{display:inline-flex;align-items:center;gap:4px;margin:4px 3px 0 0;padding:2px 5px;border-radius:4px;background:#39343b;color:var(--paper);font:700 8px/1.2 ${SANS}}
+        .tg.ban{color:var(--muted);background:#2d2a2e}
+        .tg.play{color:#ffb0aa;background:#522f31}
+        .tg.play::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--red)}
+        .tg.opp{color:#f2d3a4}.tg.opp.keep{color:#c3dfec}
+        .mr .v{font:700 12px/1.2 ${MONO};white-space:nowrap}
+        .mr .v[title]{cursor:help}
+        .adv{display:flex;align-items:center;justify-content:center;gap:3px}
+        .adv u{width:4px;height:4px;border-radius:50%;background:#505050}
+        .adv u.a{background:var(--good)}.adv u.b{background:var(--bad)}
+        .adv s{width:1px;height:11px;background:#756972;margin:0 1px}
+
+        .team-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:7px}
+        .team-head span{
+          min-width:0;padding:10px;border:1px solid var(--stroke);border-radius:10px;
+          background:var(--paper);color:var(--ink);font-weight:770;overflow-wrap:anywhere
+        }
+        .team-head span.r{background:#252525;color:var(--text);text-align:right}
+        .cmp{
+          display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px;
+          padding:4px 0;border-bottom:1px solid var(--stroke)
+        }
+        .cmp i{padding-inline:3px;color:var(--muted);font:670 10px/1.35 ${SANS};text-align:center;font-style:normal}
+        .cmp b{padding:5px 6px;border-radius:6px;font:700 13px/1.2 ${MONO};white-space:nowrap}
+        .cmp b.r{text-align:right}
+        .cmp b.hi{background:#263726}.cmp b.lo{color:var(--bad)}
+        .pties{margin-top:10px;padding:9px 10px;border:1px solid var(--stroke);border-radius:10px;background:#222223}
+        .pty{margin-top:6px;color:var(--text);font-size:11px;overflow-wrap:anywhere}
+        .pty .lb{margin-inline-end:5px}
+        .pty em{font-style:normal;color:var(--muted)}
+
+        .recap-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6px;margin-bottom:8px}
+        .score,.rme{min-width:0;padding:11px;border-radius:13px;border:1px solid var(--stroke)}
+        .score{position:relative;overflow:hidden;background:var(--paper);color:var(--ink)}
+        .score strong,.rme b{display:block;margin-top:5px;font:760 clamp(22px,8cqi,34px)/1 ${SANS};letter-spacing:-.045em;overflow-wrap:anywhere}
+        .score strong,.rme b{font-family:"FX Matrix",${MONO};font-weight:400;letter-spacing:0}
+        .score .lb{color:#504f4d}
+        .score-meta{display:flex;gap:5px 8px;flex-wrap:wrap;margin-top:6px;font-size:10px;font-weight:700}
+        .score-meta .hi{color:#376b2b}.score-meta .lo{color:#b71b14}
+        .rme{background:#262627}
+        .rme span{display:block;margin-top:6px;font-size:10px;color:var(--muted)}
+        .rme .lb{margin-top:0}
+        .rl{margin:0 0 12px;padding:8px 9px;list-style:none;border:1px solid var(--stroke);border-radius:10px;background:#202021;color:#e3dee1;font-size:11px}
+        .rl li{position:relative;padding-left:13px}
+        .rl li+li{margin-top:4px}
+        .rl li::before{content:"";position:absolute;left:1px;top:.52em;width:5px;height:5px;border-radius:50%;background:currentColor}
+        .rb{display:grid;grid-template-columns:minmax(0,1fr) 66px 35px;align-items:center;gap:7px;margin-top:4px;padding:5px 6px;border-radius:7px;background:#242425}
+        .rb span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+        .rb.me{background:#383839;font-weight:700}
+        .rb u{height:5px;position:relative;border-radius:5px;background:#49494b}
+        .rb u i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:#c6c6c8}
+        .rb.me u i{background:var(--accent)}.rb:hover{background:#414143}
+        .rb b{text-align:right;font:700 11px/1.3 ${MONO}}
+        .res{margin-top:9px;padding:8px 9px;border:1px solid var(--stroke);border-radius:10px;background:#222223;color:#d9d3d8;font-size:11px;overflow-wrap:anywhere}
+        .res.miss b{color:var(--bad)}
+
+        @container (max-width:260px){
+          .cs-side{padding:9px 7px}
+          .cs-rh,.wy button.cs-rh{grid-template-columns:38px minmax(0,1fr) 6px;gap:5px}
+          .cs-sp{display:none}
+          .mh,.mr{grid-template-columns:minmax(0,1fr) 27px 43px 27px;gap:4px;padding-inline:6px}
+          .adv{gap:1px}.adv u{width:3px}
+          .mr .v{font-size:10px}.mn{font-size:11.5px}
+          .cmp b{padding-inline:4px;font-size:11px}
+          .cmp i{font-size:9px}
+        }
+        @media (prefers-reduced-motion:no-preference){
+          .grow .cs-fill,.grow .cs-mk{animation:board-reveal .38s cubic-bezier(.2,.8,.2,1) both}
+          .pane.on .mr.on{animation:board-reveal .22s ease-out}
+          @keyframes board-reveal{from{opacity:0}}
+        }`;
 
       // two-sided bar: dots grow from the centre toward the side that has the edge (left white, right grey)
       const twoSided = (x, full) => {
@@ -1309,7 +1379,7 @@
           const on = left ? x > 0 && i >= 5 - k : x < 0 && i < k;
           return `<u class="${on ? (left ? 'a' : 'b') : ''}"></u>`;
         }).join('');
-        return `<span class="adv">${side(true)}<s></s>${side(false)}</span>`;
+        return `<span class="adv" aria-hidden="true">${side(true)}<s></s>${side(false)}</span>`;
       };
       const COMP_HINT = {
         elo: 'Разница среднего ELO — то, по чему FACEIT подбирает матч',
@@ -1491,20 +1561,22 @@
         const rows = fc.comps.filter((c) => Math.abs(c.pp) >= 1).sort((x, y) => Math.abs(y.pp) - Math.abs(x.pp));
         if (!rows.length) return '<div class="note">Все факторы почти равны — шансы около 50/50.</div>';
         const who = (pp) => (pp > 0 ? (mine ? 'за нас' : `за ${nameA}`) : (mine ? 'за них' : `за ${nameB}`));
-        let i = 0;
         const row = (c, minor) => {
-          const more = whyMore(c.key), a = Math.abs(c.pp);
+          const more = whyMore(c.key);
           const sub = who(c.pp) + (UNIT[c.key] ? ` · ${UNIT[c.key]}` : '');
-          return `<div class="wy cs${more ? ' has' : ''}${minor ? ' minor' : ''}" data-k="${esc(c.key)}" style="--r:${i++}">`
-            + `<div class="cs-rh" aria-label="${esc(COMP_HINT[c.key] || c.label)} — ${esc(who(c.pp))}">`
-            + `<span class="cs-chip ${a >= 3 ? 'f ' : ''}${c.pp > 0 ? 'a' : 'b'}">${signed(c.pp)}</span>`
-            + `<span class="cs-t"><span>${esc(c.label)}</span><small>${esc(sub)}</small></span>${micro(c.key, c.pp)}<i class="cs-ar"></i></div>${more}</div>`;
+          const chip = `<span class="cs-chip ${Math.abs(c.pp) >= 3 ? 'f ' : ''}${c.pp > 0 ? 'a' : 'b'}">${signed(c.pp)}</span>`;
+          const content = `${chip}<span class="cs-t"><span>${esc(c.label)}</span><small>${esc(sub)}</small></span>
+            ${micro(c.key, c.pp)}<span class="cs-ar" aria-hidden="true">›</span>`;
+          const hint = esc(COMP_HINT[c.key] || c.label);
+          const head = more ? `<button type="button" class="cs-rh" aria-expanded="false" title="${hint}">${content}</button>`
+            : `<div class="cs-rh" title="${hint}">${content}</div>`;
+          return `<div class="wy cs${more ? ' has' : ''}${minor ? ' minor' : ''}" data-k="${esc(c.key)}">${head}${more}</div>`;
         };
         const key = rows.filter((c) => Math.abs(c.pp) >= 2), minor = rows.filter((c) => Math.abs(c.pp) < 2);
-        const sec = (label, n) => `<div class="cs-sec"><span class="lb">${label}</span><hr><span class="lb">${n}</span></div>`;
-        return (key.length ? sec('Решающие · ≥2%', key.length) + key.map((c) => row(c, false)).join('') : '')
-          + (minor.length ? sec('Второстепенные · &lt;2%', minor.length) + minor.map((c) => row(c, true)).join('') : '')
-          + `<div class="note">Чип — насколько фактор сам по себе сдвигает шанс от 50% (залитый — от 3%). Справа — 10 игроков: слева ${mine ? 'наши' : esc(nameA)}, справа ${mine ? 'их' : esc(nameB)}, высота — значение фактора. Нажмите на строку — подробно по игрокам.</div>`;
+        const sec = (label, n) => `<span class="lb">${label}</span><span class="lb">${n}</span>`;
+        return (key.length ? `<div class="cs-sec">${sec(T('Решающие · ≥2%', 'Decisive · ≥2%'), key.length)}</div>${key.map((c) => row(c, false)).join('')}` : '')
+          + (minor.length ? `<details class="cs-minor"><summary class="cs-sec">${sec(T('Второстепенные · &lt;2%', 'Secondary · &lt;2%'), minor.length)}</summary>${minor.map((c) => row(c, true)).join('')}</details>` : '')
+          + `<div class="note">${T('Число — вклад в прогноз от 50%. График сравнивает игроков двух команд. Нажмите на фактор для подробностей.', 'The number is the contribution from 50%. The chart compares both teams’ players. Select a factor for details.')}</div>`;
       }
 
       // your finished match: the result, your game against your own usual one, who carried, the forecast
@@ -1530,11 +1602,21 @@
         const top = Math.max(1.6, ...r.team.map((x) => x.rt));
         const bars = r.team.map((x) => `<div class="rb ${x.me ? 'me' : ''}"><span>${esc(x.nick)}</span><u><i style="width:${Math.max(4, Math.min(100, (x.rt / top) * 100)).toFixed(0)}%"></i></u><b>${x.rt.toFixed(2)}</b></div>`).join('');
         return `<div class="pane ${tab === 'recap' ? 'on' : ''}" data-pane="recap">
-          <div class="rh"><span class="res ${r.win ? 'hi' : 'lo'}">${r.win ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ'}${r.score ? ' ' + esc(r.score) : ''}</span>
-            ${r.map ? `<span class="rc">${esc(r.map)}</span>` : ''}
-            ${r.delta != null ? `<span class="rc ${r.delta > 0 ? 'hi' : 'lo'}">${sg(r.delta)} ELO</span>` : ''}</div>
-          <div class="lb">Ваш рейтинг</div>
-          <div class="rme"><b class="${r.diff != null ? (r.diff >= 0.05 ? 'hi' : r.diff <= -0.05 ? 'lo' : '') : ''}">${r.rt != null ? r.rt.toFixed(2) : '—'}</b>${r.norm != null ? `<span>обычно ${r.norm.toFixed(2)}</span>` : ''}</div>
+          <div class="recap-hero">
+            <div class="score">
+              <span class="lb">${r.win ? T('Победа', 'Victory') : T('Поражение', 'Defeat')}</span>
+              <strong>${r.score ? esc(r.score) : '—'}</strong>
+              <div class="score-meta">
+                ${r.map ? `<span>${esc(r.map)}</span>` : ''}
+                ${r.delta != null ? `<span class="${r.delta > 0 ? 'hi' : r.delta < 0 ? 'lo' : ''}">${sg(r.delta)} ELO</span>` : ''}
+              </div>
+            </div>
+            <div class="rme">
+              <span class="lb">Ваш рейтинг</span>
+              <b class="${r.diff != null ? (r.diff >= 0.05 ? 'hi' : r.diff <= -0.05 ? 'lo' : '') : ''}">${r.rt != null ? r.rt.toFixed(2) : '—'}</b>
+              ${r.norm != null ? `<span>обычно ${r.norm.toFixed(2)}</span>` : ''}
+            </div>
+          </div>
           ${lines.length ? `<ul class="rl">${lines.join('')}</ul>` : ''}
           <div class="lb">Кто вытащил</div>
           ${bars}
@@ -1545,16 +1627,16 @@
         </div>`;
       }
 
-      // the chance: the two shares big at the edges, a thin rail with a tick every 10 % and a marker at
-      // ours, the leading side's part of the rail dotted in its colour (ours green, theirs red)
       function balance(pA, a, b) {
-        const pB = 100 - pA, lead = pA > 50 ? 'a' : pA < 50 ? 'b' : '';
-        const dots = lead === 'a' ? `<div class="cs-lead l" style="right:${pB}%"></div>` : lead === 'b' ? `<div class="cs-lead r" style="left:${pA}%"></div>` : '';
+        const pB = 100 - pA;
+        const side = (name, p, away = false) => `<div class="cs-side${away ? ' away' : ''}${p > 50 ? ' leads' : ''}" data-tone="${p >= 54 ? 'hi' : p <= 46 ? 'lo' : 'mid'}">
+          <span class="lb" title="${esc(name)}"><span>${esc(name)}</span></span>
+          <strong class="cs-n">${p}<small>%</small></strong></div>`;
         return `<div class="cs-bal" role="img" aria-label="${esc(a)} ${pA}%, ${esc(b)} ${pB}%">
-          <div class="cs-nums"><span class="cs-n ${lead === 'a' ? 'a' : ''}" data-to="${pA}">${pA}<small>%</small></span><span class="cs-n ${lead === 'b' ? 'b' : ''}" data-to="${pB}">${pB}<small>%</small></span></div>
-          <div class="cs-who"><span class="lb">${esc(a)}${lead === 'a' ? ' · впереди' : ''}</span><span class="lb">${esc(b)}${lead === 'b' ? ' · впереди' : ''}</span></div>
-          <div class="cs-rail">${dots}<div class="cs-ln"></div><div class="cs-tk"></div><div class="cs-mid"></div><div class="cs-mk" data-to="${pA}" style="left:${pA}%"></div>
-            <div class="cs-lab"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
+          <div class="cs-nums">${side(a, pA)}${side(b, pB, true)}</div>
+          <div class="cs-rail" aria-hidden="true">
+            <div class="cs-fill" style="width:${pA}%"></div><div class="cs-mid"></div><div class="cs-mk" style="left:${pA}%"></div>
+          </div>
         </div>`;
       }
 
@@ -1584,8 +1666,8 @@
         const { nameA, nameB, mine, fc } = data;
         const pA = Math.round(fc.p * 100);
         return `<div class="pane ${tab === 'win' ? 'on' : ''}" data-pane="win">
-          ${statusRow(fc, mine, nameA, nameB)}
           ${balance(pA, mine ? 'Мы' : nameA, mine ? 'Они' : nameB)}
+          ${statusRow(fc, mine, nameA, nameB)}
           ${factors(fc, mine, nameA, nameB)}
           ${studyPane()}
         </div>`;
@@ -1602,11 +1684,15 @@
             const tag = (isPick ? `<span class="tg play">${T('ИГРАЕМ', 'PLAYING')}</span>`
               : r.tag ? `<span class="tg ${r.tag.label === 'Бан' ? 'ban' : ''}">${r.tag.label === 'Бан' ? T('БАНЬ', 'BAN') : T('БЕРИ', 'PICK')}</span>` : '')
               + (opp ? `<span class="tg opp ${opp === 'keep' ? 'keep' : ''}">${opp === 'keep' ? 'ИХ КАРТА' : 'ИХ БАН?'}</span>` : '');
+            const winRate = (side, right = false) => {
+              const value = pct(side.wr);
+              const sample = T(`${side.matches} матчей на всех · ${side.unplayed} мало играли`,
+                `${side.matches} total matches · ${side.unplayed} with few games`);
+              return `<span class="v${right ? ' r' : ''}" title="${sample}" aria-label="${value} · ${sample}">${value}</span>`;
+            };
             return `<div class="mr ${isPick ? 'on' : ''}">
               <span class="nm"><span class="mn">${esc(r.label)}</span>${tag}</span>
-              <span class="v" aria-label="${r.a.matches} матчей на всех · ${r.a.unplayed} мало играли">${pct(r.a.wr)}</span>
-              ${twoSided(r.adv, 0.125)}
-              <span class="v r" aria-label="${r.b.matches} матчей на всех · ${r.b.unplayed} мало играли">${pct(r.b.wr)}</span>
+              ${winRate(r.a)}${twoSided(r.adv, 0.125)}${winRate(r.b, true)}
             </div>`;
           }).join('')}
           <div class="note">% побед команды на карте (с поправкой на малую выборку). Наведите на число — сколько матчей сыграно.${data.oppVeto && Object.keys(data.oppVeto).length ? ' «ИХ БАН?» — карты, которые соперники играют реже всего (обычно их и банят), «ИХ КАРТА» — которые играют чаще всего.' : ''}</div>
@@ -1628,14 +1714,14 @@
         if (ta && tb) rows.push([mapInfo.label, ta.rawWr, tb.rawWr, (v) => Math.round(v * 100) + '%']);
         const val = (v, fmtV) => (v == null || !Number.isFinite(v) ? '—' : fmtV(v));
         return `<div class="pane ${tab === 'teams' ? 'on' : ''}" data-pane="teams">
-          <div class="cmp hd"><b>${esc(nameA)}</b><i></i><b class="r">${esc(nameB)}</b></div>
+          <div class="team-head"><span>${esc(nameA)}</span><span class="r">${esc(nameB)}</span></div>
           ${rows.map(([label, a, b, fmtV]) => {
             const ok = a != null && b != null && Number.isFinite(a) && Number.isFinite(b) && fmtV(a) !== fmtV(b);
             const ca = ok ? (a > b ? 'hi' : 'lo') : '', cb = ok ? (b > a ? 'hi' : 'lo') : '';
             return `<div class="cmp"><b class="${ca}">${val(a, fmtV)}</b><i>${esc(label)}</i><b class="r ${cb}">${val(b, fmtV)}</b></div>`;
           }).join('')}
           ${settings.stacks ? partiesHtml() : ''}
-          <div class="note">Средние за последние ${data.n} матчей · <span class="hi">зелёный</span> — лучше соперника</div>
+          <div class="note">Средние за последние ${data.n} матчей · ${T('Зелёный — лучше, красный — хуже', 'Green is stronger, red is weaker')}</div>
         </div>`;
       }
 
@@ -1654,11 +1740,14 @@
         const { status, matchId } = data;
         if (tabFor !== matchId) { tabFor = matchId; tab = data.recap ? 'recap' : /^VOTING$/i.test(String(status)) ? 'maps' : 'win'; }
         if (tab === 'recap' && !data.recap) tab = 'win';
-        const t = (k, label) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${label}</button>`;
-        return `<style>${BOARD_CSS}</style><div class="wrap">
-          <div class="top"><span class="logo">FACEIT<i>X</i></span>${status ? `<span class="st">${esc(stateText(status))}</span>` : ''}<span class="sp"></span>
-            <button class="ic" data-copy aria-label="Скопировать отчёт по матчу">⧉</button></div>
-          <div class="tabs">${data.recap ? t('recap', 'ИТОГ') : ''}${t('win', 'ШАНС')}${t('maps', 'КАРТЫ')}${t('teams', 'КОМАНДЫ')}</div>
+        const t = (k, label) => `<button type="button" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}" data-tab="${k}">${label}</button>`;
+        return `<style>${BOARD_CSS}${FXUI.MOTION}</style><div class="wrap">
+          <div class="top"><span class="logo">FACEIT<i>X</i></span>
+            ${status ? `<span class="st${String(status).toUpperCase() === 'ONGOING' ? ' live' : ''}"><span>${esc(stateText(status))}</span></span>` : ''}
+            <span class="sp"></span>
+            <button type="button" class="ic" data-copy aria-label="Скопировать отчёт по матчу" title="Скопировать отчёт по матчу">⧉</button>
+          </div>
+          <nav class="tabs" aria-label="${T('Статистика матча', 'Match stats')}">${data.recap ? t('recap', T('Итог', 'Recap')) : ''}${t('win', T('Шанс', 'Chance'))}${t('maps', T('Карты', 'Maps'))}${t('teams', T('Команды', 'Teams'))}</nav>
           ${data.recap ? recapPane() : ''}${winPane()}${mapsPane()}${teamsPane()}
         </div>`;
       }
@@ -1673,71 +1762,60 @@
         let box = ca;
         while (box && !box.contains(cb)) box = box.parentElement;
         if (!box || box === document.body || box === document.documentElement) return null;
-        if (!below) {
+        if (!below && isRow(box)) {
           const kids = [...box.children];
           const ia = kids.findIndex((k) => k.contains(ca)), ib = kids.findIndex((k) => k.contains(cb));
           if (ia >= 0 && ib >= 0 && Math.abs(ia - ib) >= 2) {
+            const ra = kids[ia].getBoundingClientRect(), rb = kids[ib].getBoundingClientRect();
+            const minX = Math.min(ra.right, rb.right) - 8, maxX = Math.max(ra.left, rb.left) + 8;
             const mid = kids.slice(Math.min(ia, ib) + 1, Math.max(ia, ib))
-              .filter((k) => k.dataset?.fxBoard == null && k.offsetWidth >= 220)
+              .filter((k) => {
+                if (k.dataset?.fxBoard != null) return false;
+                const w = k.offsetWidth;
+                if (w < 220 || w > 680) return false;
+                const r = k.getBoundingClientRect();
+                return r.left >= minX && r.right <= maxX;
+              })
               .sort((x, y) => y.offsetWidth - x.offsetWidth)[0];
             if (mid) return { el: mid, center: true };
           }
         }
         while (box.parentElement && box.parentElement !== document.body && isRow(box.parentElement)) box = box.parentElement;
         // don't land inside a box that clips its content (the dashboard would be cut off at the bottom)
-        while (box.parentElement && box.parentElement !== document.body && clipsContent(box.parentElement)) box = box.parentElement;
-        if (hoisted?.isConnected && hoisted.contains(box)) box = hoisted;
+        for (let parent = box.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+          if (scrolls(parent)) break;
+          if (clipsContent(parent)) box = parent;
+        }
         return { el: box, center: false };
       }
 
-      // the chance bar slides from 50/50 to the forecast and the numbers inside it run alongside
-      function fill(pane) {
-        const mk = pane?.querySelector('.cs-mk');
-        if (!mk) return;
-        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        // the factor rows come in one after another
-        if (!still) { pane.classList.remove('grow'); void pane.offsetWidth; pane.classList.add('grow'); }
-        // the marker: from 50 to the forecast
-        if (!still) {
-          mk.style.transition = 'none'; mk.style.left = '50%';
-          void mk.offsetWidth;
-          mk.style.transition = ''; mk.style.left = `${mk.dataset.to}%`;
+      function setOpen(root) {
+        for (const row of root.querySelectorAll('.wy.has')) {
+          const open = row.dataset.k === pin;
+          row.classList.toggle('open', open);
+          row.querySelector('button').setAttribute('aria-expanded', String(open));
         }
-        const nums = [...pane.querySelectorAll('.cs-n[data-to]')];
-        if (!nums.length || still) return;
-        const t0 = performance.now(), dur = 600;
-        const step = (t) => {
-          const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-          for (const el of nums) if (el.firstChild) el.firstChild.nodeValue = String(Math.round(50 + (+el.dataset.to - 50) * e));
-          if (k < 1) requestAnimationFrame(step);
-        };
-        step(t0); // start from 50 right away, no flash of the final number
-      }
-
-      // the open "why" row: the one clicked (a click again closes it); `now` — after a redraw, open at once
-      function setOpen(root, now) {
-        if (!root) return;
-        const ws = [...root.querySelectorAll('.wy.has')];
-        for (const w of ws) {
-          const on = w.dataset.k === hov || w.dataset.k === pin;
-          if (now && on) w.classList.add('now');
-          w.classList.toggle('open', on);
-        }
-        if (now) requestAnimationFrame(() => requestAnimationFrame(() => ws.forEach((w) => w.classList.remove('now'))));
       }
 
       async function onClick(e) {
-        const wy = e.target.closest('.wy.has');
-        if (wy) { pin = pin === wy.dataset.k ? null : wy.dataset.k; setOpen(host.shadowRoot); return; }
+        const factor = e.target.closest('button.cs-rh');
+        if (factor) {
+          const key = factor.closest('.wy').dataset.k;
+          pin = pin === key ? null : key;
+          setOpen(host.shadowRoot);
+          return;
+        }
         const tb = e.target.closest('[data-tab]');
         if (tb) {
           if (tab === tb.dataset.tab) return;
           tab = host.__tab = tb.dataset.tab;
           const root = host.shadowRoot;
-          root.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b === tb));
+          root.querySelectorAll('[data-tab]').forEach((b) => {
+            b.classList.toggle('on', b === tb);
+            b.setAttribute('aria-pressed', String(b === tb));
+          });
           root.querySelectorAll('[data-pane]').forEach((p) => p.classList.toggle('on', p.dataset.pane === tab));
-          appear(root.querySelector('.pane.on'));
-          fill(root.querySelector('.pane.on'));
+          root.querySelector('.pane.on').classList.add('grow');
           host.__html = null; // the stored markup has the old tab selected
           return;
         }
@@ -1754,20 +1832,19 @@
         update(d) { data = d && d.A && d.B ? d : null; dirty = true; },
         place() {
           if (!data) return this.remove();
-          // the centre column may be narrow only for a moment (page still loading): try it again later
-          if (below && Date.now() - below > 4000) below = false;
+          if (tabFor && tabFor !== data.matchId) this.remove();
           const at = anchor();
           if (!at) return;
-          const ok = host && host.isConnected && (at.center ? host.parentElement === at.el : host.previousElementSibling === at.el);
+          const ok = host?.isConnected; // keep the same DOM position during resize and data updates
           if (!ok) {
             if (host) host.remove();
             host = document.createElement('div');
             host.dataset.fxBoard = '';
             host.style.cssText = 'all:initial;display:block;box-sizing:border-box;width:100%;' +
-              (at.center ? 'margin:16px 0 0;align-self:stretch;' : 'max-width:360px;margin:18px auto 12px;');
+              (at.center ? 'margin:16px 0 0;align-self:stretch;' : 'max-width:440px;margin:18px auto 12px;');
             const sr = host.attachShadow({ mode: 'open' });
             sr.addEventListener('click', onClick);
-            hov = pin = null;
+            pin = null;
             if (at.center) at.el.appendChild(host); else at.el.after(host);
             appear(host);
             dirty = true;
@@ -1778,35 +1855,27 @@
             // fresh numbers redraw quietly; only a switched tab (or the first draw) gets the soft fade
             if (host.__html !== h) {
               const switched = host.__tab !== tab;
-              const studyOpen = host.shadowRoot.querySelector('.fx-study')?.open;
-              host.shadowRoot.innerHTML = L(h);
-              if (studyOpen) host.shadowRoot.querySelector('.fx-study').open = true;
-              host.__html = h; host.__tab = tab;
-              setOpen(host.shadowRoot, true);   // a row that was open stays open through fresh numbers
-              if (switched) {
-                appear(host.shadowRoot.querySelector('.pane.on'));
-                fill(host.shadowRoot.querySelector('.pane.on')); // the chance fills up once, not on every refresh
+              const root = host.shadowRoot;
+              const paneScroll = root.querySelector('.pane.on')?.scrollTop || 0;
+              const openDetails = ['.fx-study', '.cs-minor'].filter((selector) => root.querySelector(selector)?.open);
+              root.innerHTML = L(h);
+              for (const selector of openDetails) {
+                const details = root.querySelector(selector);
+                if (details) details.open = true;
               }
+              host.__html = h; host.__tab = tab;
+              setOpen(root);
+              if (!switched) root.querySelector('.pane.on').scrollTop = paneScroll;
+              if (switched) root.querySelector('.pane.on').classList.add('grow');
             }
           }
           // the centre column turned out to be clipped or too narrow: use the block below the rosters instead
-          if (at.center && !below) {
+          if (!ok && at.center && !below) {
             const r = host.getBoundingClientRect();
-            if (r.width < 220 || r.height < 40 || clipped(host)) { below = Date.now(); host.remove(); host = null; return this.place(); }
-          }
-          // below the rosters but still cut off by some ancestor: hoist it out of that ancestor, next to it
-          if (!at.center && !noHoist && !hoisted && clipped(host)) {
-            let p = host.parentElement;
-            while (p && p.parentElement && p.parentElement !== document.body && !clipsContent(p)) p = p.parentElement;
-            while (p && p.parentElement && p.parentElement !== document.body && clipsContent(p)) p = p.parentElement;
-            if (p && p !== host.parentElement) { hoisted = p; hoistH = p.getBoundingClientRect().height; host.remove(); host = null; return this.place(); }
-          }
-          // never at FACEIT's expense: if the box we stepped out of got squeezed by us, go back inside it
-          if (hoisted && at.el === hoisted && hoisted.getBoundingClientRect().height < hoistH - 2) {
-            hoisted = null; noHoist = true; host.remove(); host = null; return this.place();
+            if (r.width < 220 || r.height < 40 || clipped(host)) { below = true; host.remove(); host = null; return this.place(); }
           }
         },
-        remove() { if (host) host.remove(); host = null; below = false; hoisted = null; noHoist = false; },
+        remove() { if (host) host.remove(); host = null; below = false; },
         // FACEIT's centre column (where the veto list lives), if the dashboard found one
         center() { return host?.isConnected && !below ? host.parentElement : null; }
       };
@@ -1856,7 +1925,7 @@
       function head(team, other, name, uid, eloT = team, eloO = other) {
         const col = column(team, other);
         if (!col) return;
-        const elos = eloT.map((p) => p.elo).filter((v) => v != null && Number.isFinite(v));
+        const elos = eloT.map((p) => p.elo).filter((v) => Number.isFinite(v) && v >= 100);
         if (!elos.length) return;
         const avg = Math.round(elos.reduce((s, v) => s + v, 0) / elos.length);
         const oElos = eloO.map((p) => p.elo).filter((v) => v != null && Number.isFinite(v));
@@ -1877,13 +1946,13 @@
         const ic = icon(level);
         host.shadowRoot.innerHTML = L(`<style>${ic.css}
           .h{${TOKENS};box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border-radius:14px;
-            background:var(--card);border:1px solid var(--line);color:var(--text);font:700 13px/1 ${MONO}}
+            ${GLASS};border:1px solid var(--line);color:var(--text);font:700 13px/1 ${SANS}}
           .t{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
           .t i{font:600 9.5px/1 ${SANS};letter-spacing:.5px;color:var(--dim);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-          .t b{font:800 20px/1 ${MONO};font-variant-numeric:tabular-nums}
+          .t b{font:400 22px/1 "FX Matrix",${MONO};font-variant-numeric:tabular-nums}
           .d{font:700 12px/1 ${MONO};padding:5px 8px;border-radius:99px;border:1px solid var(--line);flex:none}
-          .d.hi{color:var(--good);border-color:rgba(163,255,60,.5)}.d.lo{color:var(--bad);border-color:rgba(255,77,77,.5)}
-        </style><div class="h" aria-label="Средний ELO команды и соответствующий ему уровень скилла">${ic.svg}
+          .d.hi{color:var(--good);border-color:#ade38855;background:#ade38810}.d.lo{color:var(--bad);border-color:#ff746c55;background:#ff746c12}
+        ${FXUI.MOTION}</style><div class="h" aria-label="Средний ELO команды и соответствующий ему уровень скилла">${ic.svg}
           <div class="t"><i>${esc(String(name || 'КОМАНДА').toUpperCase())} · СР. ELO</i><b>${avg}</b></div>
           ${diff ? `<span class="d ${diff > 0 ? 'hi' : 'lo'}">${diff > 0 ? '+' : '−'}${Math.abs(diff)}</span>` : ''}</div>`);
         sig.set(host, key);
@@ -1922,7 +1991,7 @@
       refresh() { this.remove(); apply(); },
       redraw() {
         board.update(ctx.board);
-        for (const [nick, e] of placed) { const p = byNick.get(nick); if (e.host && p) e.host.shadowRoot.innerHTML = L(`<style>${CSS}</style>${widget(p)}`); }
+        for (const [nick, e] of placed) { const p = byNick.get(nick); if (e.host && p) e.host.shadowRoot.innerHTML = L(`<style>${CSS}${FXUI.MOTION}</style>${widget(p)}`); }
         apply();
       },
       remove() {
@@ -2021,15 +2090,14 @@
       tally[k] = tally[k] || { key: k, label: m.label, img: m.img, n: 0, ids: [k] };
       tally[k].n += m.matches;
     }
-    return Object.values(tally).sort((a, b) => b.n - a.n).slice(0, 7);
+    return Object.values(tally).sort((a, b) => b.n - a.n).slice(0, 8);
   }
 
   function pickedMap(match, pool) {
-    const pick = match?.voting?.pick;
-    const raw = Array.isArray(pick) ? pick[0] : pick;
-    if (!raw) return null;
-    const n = FX.normMap(raw);
-    return pool.find((m) => m.ids?.includes(n) || m.key === n) || { key: n, label: raw, ids: [n] };
+    const pick = match?.picked || FXApi.pickOf(match?.voting);
+    if (!pick) return null;
+    const key = FX.normMap(pick.key);
+    return pool.find((m) => m.ids?.includes(key) || m.key === key) || { ...pick, key, ids: [key] };
   }
 
   function orderTeams(match) {
@@ -2050,16 +2118,14 @@
     window.dispatchEvent(new CustomEvent('fx:room', { detail: {
       matchId,
       status: match.status,
+      startedAt: match.startedAt,
       connect: match.connect,
       picked: picked ? { key: picked.key, label: picked.label } : null,
-      // the map pool of the veto (the early position message writes only the maps still in it)
-      pool: (match.voting?.entities || []).map((e) => ({
-        key: FX.normMap(e.class_name || e.game_map_id || e.name),
-        label: e.name || e.class_name || '',
-        ids: [e.guid, e.game_map_id, e.class_name, e.name].filter(Boolean).map(FX.normMap)
-      })),
+      voting: match.voting,
       inMatch: !!mine,
       teamName: mine ? a?.name || '' : '',
+      teamMembers: mine ? a.roster.map((r) => r.nickname?.toLowerCase()).filter(Boolean) : [],
+      myNickname: mine ? me : '',
       teamId: mine ? a?.id || '' : '',     // the team chat room is team-<match>_<this id>
       isCaptain: !!(myRow && a.leader && a.leader === myRow.player_id),
       // map advisor from MY team's point of view (only meaningful when inMatch); empty until stats load
@@ -2069,12 +2135,16 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // again: a redraw once late players arrived (no blanks this time, and at most twice)
-  async function loadRoom(matchId, token, again = 0, retried = false) {
+  async function loadRoom(matchId, token, again = 0, retries = 0) {
     let match;
     // urgent: past the request queue — automation (position to chat) waits for this one answer
     try { match = await FXApi.match(matchId, 15, true); }
     catch (e) {
-      if (!retried && (e?.code === 'RATE_LIMIT' || e?.code === 'NETWORK')) { await sleep(3000); if (token === router.token) return loadRoom(matchId, token, again, true); return; }
+      if (retries < 3 && /^(RATE_LIMIT|NETWORK|HTTP_5\d\d)$/.test(e?.code || '')) {
+        await sleep(Math.max(3000 * 2 ** retries, (e.retryAfter || 0) * 1000));
+        if (token === router.token) return loadRoom(matchId, token, again, retries + 1);
+        return;
+      }
       if (token === router.token) ui.error(e);
       return;
     }
@@ -2138,7 +2208,7 @@
         const rosterIds = (game, side) => (game.teams?.[side]?.roster || []).map((r) => r.player_id).sort().join(',');
         const sides = ['faction1', 'faction2'];
         if (sides.some((side) => rosterIds(m, side) !== rosterIds(match, side))) return loadRoom(matchId, token);
-        const changed = m.status !== match.status || m.connect !== match.connect
+        const changed = m.status !== match.status || m.connect !== match.connect || m.picked?.key !== match.picked?.key
           || JSON.stringify(m.voting?.pick) !== JSON.stringify(match.voting?.pick)
           || sides.some((side) => m.teams?.[side]?.winProbability !== match.teams?.[side]?.winProbability);
         if (changed) { if (!state) return loadRoom(matchId, token); state.match = m; renderRoom(state); }
@@ -2375,7 +2445,7 @@
       key: 'form',
       tile: `<i>Форма FX</i><b class="${fs.tone}">${fs.score}<small>/100</small></b><span>${fs.grade} форма</span>`,
       pane: `<div>
-          <div class="scale"><i style="left:${fs.score}%"></i></div>
+          <div class="scale" style="--value:${fs.score}%"><i></i></div>
           <div class="chart"><div class="h"><span>Рейтинг за последние ${n} матчей · линия = обычный игрок</span><span>сейчас →</span></div>
             <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line class="base" x1="0" x2="${w}" y1="${base.toFixed(1)}" y2="${base.toFixed(1)}"/>${bars}</svg></div>
         </div>
@@ -2502,44 +2572,54 @@
   const OVERVIEW_RE = /\/players\/[^/?#]+(?:\/cs2)?\/?$/i;
   const profileCard = (() => {
     const CSS = `:host{all:initial;display:block}
-      .card{${TOKENS};container-type:inline-size;box-sizing:border-box;${GLASS};border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:18px 20px 20px;
-        color:var(--text);font:500 12.5px/1.45 ${MONO};font-variant-numeric:tabular-nums}
+      .card{${TOKENS};container-type:inline-size;box-sizing:border-box;${GLASS};border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:18px 20px 20px;
+        color:var(--text);font:500 13px/1.5 ${SANS};font-variant-numeric:tabular-nums}
       .top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-      .logo{font:700 12px/1 ${PIX};letter-spacing:1px;margin-right:6px}.logo i{font-style:normal;color:var(--red)}
+      .logo{font:400 18px/1 "FX Matrix",${MONO};letter-spacing:0;margin-right:6px}.logo i{font:400 1em/1 "FX Matrix",${MONO};color:var(--accent);margin-left:2px}
       .chip{font:700 10px/1 ${MONO};text-transform:uppercase;padding:4px 8px;border-radius:99px;border:1px solid #3a3a3f;color:#ddd;white-space:nowrap;cursor:default}
-      .chip.role{background:#fff;border-color:#fff;color:#000}
+      .chip.role{background:#2e2e2f;border-color:#444;color:#eee}
       .chip.good{color:var(--good)}.chip.bad,.chip.warn{border-color:rgba(255,59,48,.55);color:var(--red)}
-      .why{margin-top:8px;font-size:11.5px;color:#9a9aa0}.why b{color:#fff}
+      .why{margin-top:8px;font-size:11.5px;color:#b9b9ba}.why b{color:#fff}
       .why span{display:block;margin-bottom:2px;color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.4px}
       .tiles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:14px}
       .tile{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:8px;padding:12px 14px;
         border:1px solid var(--line);border-radius:12px;transition:border-color .15s,background .15s}
-      .tile:hover{border-color:#3a3a3f}
-      .tile.on{border-color:#fff;background:rgba(255,255,255,.035)}
+      .tile{background:#232324;border-radius:20px;position:relative}
+      .tile:hover{border-color:#858585}
+      .tile.on{background:#efeee9;border-color:transparent;color:#151516;box-shadow:0 5px 14px #0003}
+      .tile.on::before{content:"";position:absolute;top:15px;right:15px;width:8px;height:8px;border-radius:50%;background:#df2922}
+      .tile.on :is(i,span,b small){color:#575757}
+      .tile.on i{padding-right:17px;white-space:normal}
+      .tiles .tile.on b{color:#151516}
       .tile:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-      .tile i{font:400 7.5px/1 ${PIX};font-style:normal;letter-spacing:.8px;color:var(--dim);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .tile b{font:400 22px/1 ${PIX};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .tile i{font:700 10px/1.2 ${SANS};font-style:normal;letter-spacing:.8px;color:var(--dim);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .tile b{font:400 30px/1.06 "FX Matrix",${MONO};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .tile b small{font:500 11px/1 ${MONO};color:var(--dim);margin-left:3px}
-      .tile span{font-size:11px;color:#9a9aa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .tile span{font-size:11px;color:#b9b9ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .tile b.good,.tile b.up{color:var(--good)}.tile b.bad,.tile b.down{color:var(--red)}
       .pane{display:none;margin-top:16px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 28px;align-items:start}
       .pane.on{display:grid}
       .more{grid-column:1/-1}
       @container (max-width:620px){.pane{grid-template-columns:minmax(0,1fr)}.tile{padding:10px}.tile b{font-size:15px}.tile span{display:none}}
-      .lead{font-size:12px;color:#cfcfd4;margin:0 0 10px}.lead b{color:#fff}
+      .lead{font-size:13px;color:#cfcfd4;margin:0 0 10px}.lead b{color:#fff}
       .proj + .lead{margin-top:10px}
-      .scale{position:relative;height:6px;margin:4px 2px 0;border-radius:99px;background:linear-gradient(90deg,var(--red),#3a3a3f 40%,#3a3a3f 60%,var(--good))}
-      .scale i{position:absolute;top:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;border:2px solid #0a0a0a;transform:translateY(-50%);box-sizing:border-box}
+      .scale{position:relative;height:6px;margin:4px 2px 0;border-radius:99px;background:linear-gradient(90deg,#eeede8 var(--value),#404041 var(--value))}
+      .scale i{position:absolute;top:50%;left:var(--value);width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#ff4038;border:2px solid #181818;box-shadow:0 0 0 1px #ff4038;transform:translateY(-50%);box-sizing:border-box}
       .chart{margin-top:14px}
-      .chart .h{display:flex;justify-content:space-between;gap:8px;font:400 7.5px/1.2 ${PIX};color:var(--dim);letter-spacing:.8px;margin-bottom:6px}
+      .chart .h{display:flex;justify-content:space-between;gap:8px;font:650 10px/1.3 ${SANS};color:var(--dim);letter-spacing:.8px;margin-bottom:6px}
       .chart svg{width:100%;height:56px;display:block}
-      .chart .base{stroke:#3a3a3f;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+      .chart .base{stroke:#676769;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
       .chart .tr{stroke-width:2;vector-effect:non-scaling-stroke}
       .chart .tr.up{stroke:var(--good)}.chart .tr.down{stroke:var(--red)}.chart .tr.flat{stroke:#fff}
-      .chart rect{fill:#3a3a3f}.chart rect.hi{fill:#cfcfd4}
+      .chart rect{fill:#606062;rx:2px}.chart rect.hi{fill:#ecebe6}
+      .chart rect:hover{fill:var(--accent)}
+      @media (prefers-reduced-motion:no-preference){
+        @keyframes fx-bars{from{transform:scaleY(0)}}
+        .chart rect{transform-origin:center;animation:fx-bars .38s cubic-bezier(.2,.8,.2,1)}
+      }
       .chart svg.elo{height:110px}
       .elo .past{fill:none;stroke:#e6e6e8;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-      .elo .cone{fill:rgba(255,255,255,.07)}
+      .elo .cone{fill:#ffffff14}
       .elo .way{fill:none;stroke:rgba(230,230,232,.32);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
       .elo .mid{stroke:#fff;stroke-width:1.4;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
       .elo .mid.up{stroke:var(--good)}.elo .mid.down{stroke:var(--red)}
@@ -2553,32 +2633,32 @@
       .plot .tip.b{transform:translate(-50%,10px)}.plot .tip.l.b{transform:translate(-12px,10px)}.plot .tip.r.b{transform:translate(calc(-100% + 12px),10px)}
       .plot .tip.on{display:block}
       .plot .tip > div{white-space:nowrap;padding:7px 9px;border-radius:10px;background:rgba(14,14,16,.92);border:1px solid #3a3a3f;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:11px;color:#fff}
-      .plot .tip small{display:block;color:#9a9aa0;font-size:10px;margin-top:2px}
+      .plot .tip small{display:block;color:#b9b9ba;font-size:10px;margin-top:2px}
       .plot .tip em{font-style:normal;font-weight:700}.plot .tip em.up{color:var(--good)}.plot .tip em.down{color:var(--red)}
       .proj{display:flex;align-items:baseline;gap:12px}
       .proj b{font-size:22px;font-weight:800;white-space:nowrap}
       .proj span{font-size:11px;color:var(--dim)}
-      .list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:#cfcfd4}
+      .list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#d0d0d1}
       .list li{display:flex;gap:8px;align-items:baseline}
-      .list li::before{content:"●";font-size:8px;color:#4a4a4f;flex:none}
+      .list li::before{content:"●";font-size:8px;color:#989899;flex:none}
       .list li.good::before{content:"▲";color:var(--good)}
       .list li.bad::before{content:"▼";color:var(--red)}
       .list li.dim{color:var(--dim)}
-      .box{margin-bottom:10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;font-size:11.5px;color:#cfcfd4}
+      .box{margin-bottom:10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;font-size:12px;color:#d0d0d1}
       .box b{color:#fff}
-      .box.dash{border-style:dashed;font-size:10.5px;line-height:1.5;color:#9a9aa0;margin:10px 0 0}
+      .box.dash{border-style:dashed;font-size:10.5px;line-height:1.5;color:#b9b9ba;margin:10px 0 0}
       .box.ok{border-color:rgba(163,255,60,.35)}.box.bad{border-color:rgba(255,59,48,.45)}
       .kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
       .kv{border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}
-      .kv i{display:block;font:400 7.5px/1.2 ${PIX};font-style:normal;color:var(--dim);letter-spacing:.8px;text-transform:uppercase;margin-bottom:7px}
+      .kv i{display:block;font:650 10px/1.3 ${SANS};font-style:normal;color:var(--dim);letter-spacing:.8px;text-transform:uppercase;margin-bottom:7px}
       .kv b{font-size:14px;white-space:nowrap}.kv b small{font-size:10px;color:var(--dim);font-weight:500;margin-left:4px}
       .kv.bad b{color:var(--red)}
       .pane > .box.dash{margin:0}
-      .more summary{cursor:pointer;width:max-content;font:400 7.5px/1 ${PIX};letter-spacing:.8px;text-transform:uppercase;color:var(--dim);list-style:none}
+      .more summary{cursor:pointer;width:max-content;font:700 10px/1.2 ${SANS};letter-spacing:.8px;text-transform:uppercase;color:var(--dim);list-style:none}
       .more summary::-webkit-details-marker{display:none}
       .more summary::before{content:"+ "}.more[open] summary::before{content:"− "}
       .more summary:hover{color:#fff}
-      .more p{margin:8px 0 0;font-size:10.5px;line-height:1.5;color:#6f6f75;max-width:880px}`;
+      .more p{margin:8px 0 0;font-size:10.5px;line-height:1.5;color:#a7a7a8;max-width:880px}`;
 
     let p = null, host = null, observer = null, tab = 'form', drawn = '';
     const schedule = FXSched(place, 250, 600);
@@ -2590,7 +2670,7 @@
       if (!parts.length && !chips) return '';
       const sm = p.flags.find((f) => f.key === 'smurf');
       if (!parts.some((x) => x.key === tab)) tab = parts[0]?.key;
-      return `<style>${CSS}</style><section class="card" aria-label="FACEIT X">
+      return `<style>${CSS}${FXUI.MOTION}</style><section class="card" aria-label="FACEIT X">
         <div class="top"><span class="logo">FACEIT<i>X</i></span>${chips}</div>
         ${p.role ? `<div class="why"><b>${esc(p.role.label)}</b> по последним ${p.role.n} матчам: ${esc(p.role.why.join(', '))}</div>` : ''}
         ${sm?.hint ? `<div class="why"><span>${esc(sm.label.toUpperCase())} · ПОЧЕМУ</span>${esc(sm.hint)}</div>` : ''}
@@ -2761,7 +2841,7 @@
 
     function html() {
       const parts = (settings.levelChip ? levelPart() : '') + (settings.tilt ? sessionPart() : '');
-      return parts ? `<style>${CSS}</style><span class="fx">${parts}</span>` : '';
+      return parts ? `<style>${CSS}${FXUI.MOTION}</style><span class="fx">${parts}</span>` : '';
     }
 
     function place() {

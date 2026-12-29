@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="popup-root">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FACEIT X</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400..800&family=Silkscreen:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400..800&family=Silkscreen:wght@400;700&display=swap">
   <link rel="stylesheet" href="popup.css">
 </head>
-<body>
+<body class="popup-page">
   <header>
     <div class="brand">FACEIT<i>X</i></div>
+    <a class="replay-link" target="_blank" rel="noopener" href="../replay/viewer.html" title="Открыть демку CS2">▶ 2D / 3D</a>
     <button type="button" class="acc" id="acc" title="Аккаунт FACEIT"><span class="acc-ph"></span><span id="accName">войти через FACEIT</span></button>
     <button type="button" class="acc-out" id="accOut" title="Выйти" hidden>✕</button>
   </header>
@@ -27,7 +28,10 @@
   <main>
     <!-- ЗНАЧОК: картинка · эффект при наведении · каталог значков игроков — три раздела (data-part на секции) -->
     <section data-tab="badge" hidden>
-      <nav class="st-sub" id="bdSub">
+      <div class="section-heading">
+        <h1>Значок</h1>
+      </div>
+<nav class="st-sub" id="bdSub">
         <button type="button" data-bd="pic">Картинка</button>
         <button type="button" data-bd="fx">Эффект</button>
         <button type="button" data-bd="cat">Каталог</button>
@@ -42,7 +46,6 @@
       <div id="bdBody" hidden>
         <div class="group">Мой значок</div>
         <div class="widget" id="bdg">
-          <div class="bd-line"><span class="bd-nick" id="bdNick">ваш ник</span><span class="bd-mark" id="bdMark"><img id="bdImg" alt=""></span></div>
           <div class="bd-state" id="bdState">Так значок видят другие у вашего ника. Наведите на него.</div>
           <div data-bdp="pic">
           <div class="bd-pic">
@@ -96,7 +99,10 @@
 
     <!-- СТИЛЬ: цвет FACEIT · мои обои (свои, живые, вид) · каталог обоев игроков — три раздела -->
     <section data-tab="walls" hidden>
-      <nav class="st-sub" id="stSub">
+      <div class="section-heading">
+        <h1>Стиль</h1>
+      </div>
+<nav class="st-sub" id="stSub">
         <button type="button" data-st="color">Цвет</button>
         <button type="button" data-st="walls">Мои обои</button>
         <button type="button" data-st="cat">Каталог</button>
@@ -123,14 +129,6 @@
         <div data-st="walls">
         <div class="group">Мои обои</div>
         <div class="widget wp-my">
-          <!-- live preview: the picture with the dim and a glass card as the sliders set them -->
-          <div class="wp-prev" id="wpPrev">
-            <img id="wpPrevImg" alt="">
-            <span class="wp-shade" id="wpShade"></span>
-            <span class="wp-card" id="wpCard"><i></i><i></i><i></i></span>
-            <span class="wp-none" id="wpNone">Своих обоев пока нет</span>
-            <i class="wp-tag" id="wpTag" hidden></i>
-          </div>
           <div class="wp-name"><b id="wpName">—</b><small id="wpMeta"></small></div>
           <label class="sw wp-onsw"><span>Показывать на FACEIT<small>На всех страницах faceit.com, под интерфейсом. Видите только вы.</small></span><input type="checkbox" id="wpOn"></label>
           <div class="bd-pic">
@@ -186,18 +184,38 @@
 
     <!-- МАТЧ: the match room, the players in it, the queue -->
     <section data-tab="match" hidden>
-      <p class="intro">Что FACEIT X показывает в комнате матча и при поиске игры.</p>
+      <div class="section-heading">
+        <h1>Матч</h1>
+        <p class="intro">Что FACEIT X показывает в комнате матча и при поиске игры.</p>
+      </div>
+
+
+      <div class="group">Поиск игры</div>
+      <div class="widget list">
+        <label class="sw"><span>Винрейт на картах<small>Под каждой картой — как часто вы и ваша группа на ней выигрываете.</small></span><input type="checkbox" id="mapLobby"></label>
+        <div class="setting-demo" data-preview="mapLobby"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Mirage</small><strong>WR 64%</strong><span>16 / 25</span></div></div>
+        <label class="sw"><span>Средний ELO группы<small>По нему FACEIT подбирает вам соперников.</small></span><input type="checkbox" id="partyElo"></label>
+        <div class="setting-demo" data-preview="partyElo"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Party</small><strong>Ø 1 940 ELO</strong><span>5 / 5</span></div></div>
+        <label class="sw"><span>Игра с друзьями<small>Насколько чаще вы выигрываете с этим игроком, чем без него.</small></span><input type="checkbox" id="synergy"></label>
+        <div class="setting-demo" data-preview="synergy"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Player + You</small><strong>62% WR</strong><span>+8%</span></div></div>
+        <label class="sw"><span>Сессия и тильт<small>Счёт за сегодня, а после серии поражений — стоит ли продолжать.</small></span><input type="checkbox" id="tilt"></label>
+        <div class="setting-demo" data-preview="tilt"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Session</small><strong>3 W · 1 L</strong><span>+48 ELO</span></div></div>
+      </div>
 
       <div class="group">Комната матча</div>
       <div class="widget list">
         <label class="sw"><span>Статистика игроков и прогноз<small>Под каждым игроком — K/D, ADR и форма. Ниже — шанс на победу каждой команды.</small></span><input type="checkbox" id="inlineStats"></label>
+        <div class="setting-demo" data-preview="inlineStats"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Player</small><strong>1.24 K/D · 87 ADR</strong><span>W W L W W</span></div></div>
         <label class="sw"><span>Подсказки на выборе карт<small>Какая карта выгоднее вам, а какая соперникам — с пометкой «бери» или «бань».</small></span><input type="checkbox" id="vetoHints"></label>
-        <label class="sw"><span>Пинг до серверов<small>Ваш пинг до каждого сервера на выборе сервера.</small></span><input type="checkbox" id="serverPing"></label>
+        <div class="setting-demo" data-preview="vetoHints"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Mirage</small><strong>64% vs 42%</strong><span>+22%</span></div></div>
+        <label class="sw"><span>Пинг до серверов<small>Пинг в комнате матча и в списке серверов, если FACEIT ещё не показывает его.</small></span><input type="checkbox" id="serverPing"></label>
+        <div class="setting-demo" data-preview="serverPing"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Moscow-1</small><strong>24 ms</strong><span>●</span></div></div>
       </div>
 
       <div class="group">Игроки в матче</div>
       <div class="widget list">
         <label class="sw"><span>Встречи<small>С кем вы уже играли вместе или против, какой был счёт и когда.</small></span><input type="checkbox" id="seenHistory"></label>
+        <div class="setting-demo" data-preview="seenHistory"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Mirage · 13:9</small><strong>Player</strong><span>2 W · 1 L</span></div></div>
         <div class="field sub" id="seenBlock">
           <span class="label">Сколько ваших последних матчей просматривать</span>
           <input type="hidden" id="seenDepth">
@@ -208,41 +226,47 @@
           </div>
         </div>
         <label class="sw"><span>Кто пришёл вместе<small>Отмечает игроков, которые зашли в матч одной группой.</small></span><input type="checkbox" id="stacks"></label>
+        <div class="setting-demo" data-preview="stacks"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Player A + Player B</small><strong>Party</strong><span>2 / 5</span></div></div>
         <label class="sw"><span>Заметки об игроках<small>Двойной клик по игроку — и можно записать, что о нём помнить. Видите только вы.</small></span><input type="checkbox" id="notes"></label>
+        <div class="setting-demo" data-preview="notes"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Player</small><strong>Mirage · B anchor</strong><span>✎</span></div></div>
         <label class="sw"><span>Значки FACEIT X у ников<small>Ваш и других пользователей расширения. Свой выбирается во вкладке «Значок».</small></span><input type="checkbox" id="badge"></label>
-      </div>
-
-      <div class="group">Поиск игры</div>
-      <div class="widget list">
-        <label class="sw"><span>Винрейт на картах<small>Под каждой картой — как часто вы и ваша группа на ней выигрываете.</small></span><input type="checkbox" id="mapLobby"></label>
-        <label class="sw"><span>Средний ELO группы<small>По нему FACEIT подбирает вам соперников.</small></span><input type="checkbox" id="partyElo"></label>
-        <label class="sw"><span>Игра с друзьями<small>Насколько чаще вы выигрываете с этим игроком, чем без него.</small></span><input type="checkbox" id="synergy"></label>
-        <label class="sw"><span>Сессия и тильт<small>Счёт за сегодня, а после серии поражений — стоит ли продолжать.</small></span><input type="checkbox" id="tilt"></label>
+        <div class="setting-demo" data-preview="badge"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>✦  Player</small><strong>FACEIT X</strong><span></span></div></div>
       </div>
 
     </section>
 
     <!-- ПРОФИЛЬ: the profile page, the match history, your ELO, how the stats are counted -->
     <section data-tab="profile" hidden>
-      <p class="intro">Что FACEIT X добавляет в профиль, историю матчей и рядом с вашим ELO.</p>
+      <div class="section-heading">
+        <h1>Профиль</h1>
+        <p class="intro">Что FACEIT X добавляет в профиль, историю матчей и рядом с вашим ELO.</p>
+      </div>
+
 
       <div class="group">Страница профиля</div>
       <div class="widget list">
         <label class="sw"><span>Блок FACEIT X<small>Ваша форма и куда движется ELO — над «Недавними матчами».</small></span><input type="checkbox" id="profileCard"></label>
+        <div class="setting-demo" data-preview="profileCard"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>FACEIT X</small><strong>1.18 K/D</strong><span>+72 ELO</span></div></div>
         <label class="sw"><span>Стрелки «лучше / хуже»<small>На плитках статистики: растёт она или падает по сравнению с прошлыми матчами.</small></span><input type="checkbox" id="statTrend"></label>
+        <div class="setting-demo" data-preview="statTrend"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>ADR</small><strong>77 → 84</strong><span>↑ 7</span></div></div>
       </div>
 
       <div class="group">История матчей</div>
       <div class="widget list">
         <label class="sw"><span>Цвета статистики<small>K/D, ADR и K/D/A зелёные, если сыграли хорошо, и красные, если плохо.</small></span><input type="checkbox" id="historyColors"></label>
+        <div class="setting-demo" data-preview="historyColors"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Mirage</small><strong>21 / 13 / 5</strong><span>1.62 K/D</span></div></div>
         <label class="sw"><span>ELO лобби<small>Средний ELO всех десяти игроков: насколько соперники были сильнее или слабее вас.</small></span><input type="checkbox" id="historyLobby"></label>
+        <div class="setting-demo" data-preview="historyLobby"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Mirage</small><strong>Ø 2 014 ELO</strong><span>+74</span></div></div>
       </div>
 
       <div class="group">Ваш ELO</div>
       <div class="widget list">
         <label class="sw"><span>ELO за сегодня<small>Под аватаркой справа: сколько вы набрали или потеряли с начала дня.</small></span><input type="checkbox" id="todayElo"></label>
+        <div class="setting-demo" data-preview="todayElo"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>1 940 ELO</small><strong>+42</strong><span>3 W · 1 L</span></div></div>
         <label class="sw"><span>Шанс следующего уровня<small>Рядом с ELO в поиске игры: шанс дойти до следующего уровня за 50 матчей.</small></span><input type="checkbox" id="levelChip"></label>
+        <div class="setting-demo" data-preview="levelChip"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>LVL 9 → 10</small><strong>58%</strong><span>50 🎮</span></div></div>
         <label class="sw"><span>Уровень и ELO друзей<small>В списке друзей FACEIT (панель «Общение») — рядом с каждым ником.</small></span><input type="checkbox" id="friendsElo"></label>
+        <div class="setting-demo" data-preview="friendsElo"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>●  Player</small><strong>LVL 9</strong><span>1 940 ELO</span></div></div>
       </div>
 
       <div class="group">Подсчёт</div>
@@ -264,11 +288,16 @@
 
     <!-- АВТО: things the extension can do for you -->
     <section data-tab="auto" hidden>
-      <p class="intro">Что FACEIT X может делать за вас. Включайте только то, что нужно.</p>
+      <div class="section-heading">
+        <h1>Автоматизация</h1>
+        <p class="intro">Что FACEIT X может делать за вас. Включайте только то, что нужно.</p>
+      </div>
+
 
       <div class="group">Принятие</div>
       <div class="widget list">
         <label class="sw"><span>Принимать найденный матч<small>Нажимает «Принять» за вас. Отменить можно на плашке. Быстро вкл / выкл на faceit.com: <kbd>Alt</kbd> + <kbd>A</kbd>.</small></span><input type="checkbox" id="autoAccept"></label>
+        <div class="setting-demo" data-preview="autoAccept"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Матч найден</small><strong>Принятие через 3 с</strong><span>Отмена</span></div></div>
         <div class="field sub" id="acceptBlock">
           <span class="label">Через сколько секунд</span>
           <input type="hidden" id="autoAcceptDelay">
@@ -280,8 +309,10 @@
             <button type="button" data-n="8">8</button>
           </div>
           <label class="sw sub-sw"><span>Только когда я не на вкладке<small>Смотрите на FACEIT — принимаете сами. Свернули или играете в CS2 — примет расширение.</small></span><input type="checkbox" id="autoAcceptAway"></label>
+        <div class="setting-demo" data-preview="autoAcceptAway"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>FACEIT в фоне</small><strong>Матч принят</strong><span>✓</span></div></div>
         </div>
         <label class="sw"><span>Принимать приглашения в группу<small>Отменить можно на плашке.</small></span><input type="checkbox" id="autoAcceptParty"></label>
+        <div class="setting-demo" data-preview="autoAcceptParty"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Player → Party</small><strong>Приглашение принято</strong><span>✓</span></div></div>
         <div class="field sub" id="partyBlock">
           <span class="label">Через сколько секунд</span>
           <input type="hidden" id="autoAcceptPartyDelay">
@@ -298,8 +329,8 @@
 
       <div class="group">В комнате матча</div>
       <div class="widget list">
-        <label class="sw"><span>Копировать адрес сервера<small>Когда сервер готов, команда connect уже в буфере — вставьте её в консоль CS2.</small></span><input type="checkbox" id="autoCopyConnect"></label>
         <label class="sw"><span>Банить карты за меня<small>Когда вы капитан: банит самые невыгодные карты. Перед каждым баном — 3 секунды на отмену.</small></span><input type="checkbox" id="autoVeto"></label>
+        <div class="setting-demo" data-preview="autoVeto"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Капитан · вето</small><strong>Cache</strong><span>Бан через 3 с</span></div></div>
         <!-- which maps to ban: the worst ones by the stats, or the player's own list in his order -->
         <div id="vetoBlock">
           <div class="pills veto-mode" id="vetoMode"><button type="button" data-m="stats">По статистике</button><button type="button" data-m="mine">Мой порядок</button></div>
@@ -307,6 +338,7 @@
           <small class="veto-note" id="vetoNote"></small>
         </div>
         <label class="sw"><span>Писать свою позицию в чат<small>Например «B» на Mirage. Если для карты ничего не указано — ничего не пишет.</small></span><input type="checkbox" id="autoChat"></label>
+        <div class="setting-demo" data-preview="autoChat"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>Командный чат · Anubis</small><strong>You</strong><span>con</span></div></div>
         <div id="posBlock">
           <div class="field">
             <span class="label">Когда писать</span>
@@ -319,13 +351,57 @@
             </div>
             <small>Заранее, прямо на вето: когда в пуле останется столько карт, пишет позиции на них одним сообщением — «mirage: con, ancient: B». После пика уже не повторяет.</small>
           </div>
+          <label class="field" for="chatTemplate">
+            <span class="label">Шаблон сообщения</span>
+            <span class="mono-input"><input type="text" id="chatTemplate" placeholder="Играю {positions}" maxlength="160" autocomplete="off" aria-describedby="chatTemplateHint"></span>
+            <small id="chatTemplateHint">{positions} подставляет позиции для оставшихся карт или позицию на выбранной карте. Без подстановки отправится ваш текст, если позиция указана. Пустое поле — стандартное сообщение.</small>
+          </label>
           <div class="positions" id="positions"></div>
         </div>
+        <label class="sw"><span>Копировать адрес сервера<small>Когда сервер готов, команда connect уже в буфере — вставьте её в консоль CS2.</small></span><input type="checkbox" id="autoCopyConnect"></label>
+        <div class="setting-demo" data-preview="autoCopyConnect"><button type="button" aria-controls="previewPanel" aria-pressed="false">Пример</button><div class="demo-card" hidden><small>CS2</small><strong>connect 192.0.2.1:27015</strong><span>⎘</span></div></div>
       </div>
     </section>
 
     <p class="hint">Всё сохраняется само</p>
   </main>
+  <aside class="preview-panel" id="previewPanel" aria-labelledby="previewHeading">
+    <div class="preview-header">
+      <h2 id="previewHeading">Предпросмотр</h2>
+      <span class="preview-dot" aria-hidden="true"></span>
+    </div>
+    <div class="preview-example" id="previewExample">
+      <div class="preview-caption">
+        <h3 id="previewTitle"></h3>
+        <span class="preview-state" id="previewState" role="status"></span>
+      </div>
+      <div id="previewSample" aria-live="polite"></div>
+      <p class="preview-note">Демонстрационные данные</p>
+    </div>
+    <div id="previewBadge" hidden>
+      <h3>Значок рядом с ником</h3>
+          <div class="bd-line"><span class="bd-nick" id="bdNick">ваш ник</span><span class="bd-mark" id="bdMark"><img id="bdImg" src="../../icons/icon48.png" alt=""></span></div>
+      <p class="preview-note">Наведите на значок, чтобы увидеть эффект.</p>
+    </div>
+    <div id="previewWallpaper" hidden>
+      <h3>Фон и панели</h3>
+          <div class="wp-prev" id="wpPrev">
+            <img id="wpPrevImg" alt="">
+            <span class="wp-shade" id="wpShade"></span>
+            <span class="wp-card" id="wpCard"><i></i><i></i><i></i></span>
+            <span class="wp-none" id="wpNone">Своих обоев пока нет</span>
+            <i class="wp-tag" id="wpTag" hidden></i>
+          </div>
+    </div>
+    <div class="preview-accent" id="previewAccent" hidden>
+      <h3>Цвет элементов FACEIT</h3>
+      <div class="demo-card">
+        <small>CS2 · FACEIT</small>
+        <strong>Играть</strong>
+        <span>Матчмейкинг</span>
+      </div>
+    </div>
+  </aside>
   <footer class="users" id="users" hidden title="Пользователи FACEIT X">
     <span><i></i><b id="usOnline">—</b> онлайн</span>
     <span><b id="usMonth">—</b> за месяц</span>
@@ -335,6 +411,7 @@
 
   <script src="../lib/i18n.js"></script>
   <script src="popup.js"></script>
+  <script src="preview.js"></script>
   <script src="../lib/badgefx.js"></script>
   <script src="badge.js"></script>
   <script src="gallery.js"></script>

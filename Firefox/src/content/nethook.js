@@ -33,14 +33,18 @@
   const emitPick = (url, text) => {
     try {
       const m = String(url).match(PICK_URL);
-      if (!m || typeof text !== 'string' || text.length > 2000000) return;
-      const d = JSON.parse(text), p = d?.payload ?? d;
+      if (!m || (typeof text === 'string' && text.length > 2000000)) return;
+      const d = typeof text === 'string' ? JSON.parse(text) : text;
+      const p = d?.payload ?? d;
       let guid = null;
       if (m[1]) {
         const t = (p?.tickets || []).find((x) => x?.entity_type === 'map');
-        guid = (t?.entities || []).find((x) => x?.status === 'pick')?.guid || null;
+        guid = (t?.entities || []).find((x) => /^pick(?:ed)?$/i.test(x?.status))?.guid || null;
         // every map's state so far (banned ones too): the early position message needs the maps still left
-        const maps = (t?.entities || []).filter((x) => x?.guid).map((x) => ({ guid: String(x.guid), status: String(x.status || '') }));
+        const maps = (t?.entities || []).filter((x) => x?.guid).map((x) => ({
+          guid: String(x.guid), status: String(x.status || ''), name: x.name,
+          class_name: x.class_name, game_map_id: x.game_map_id
+        }));
         if (maps.length) document.dispatchEvent(new CustomEvent('fx:veto', { detail: JSON.stringify({ matchId: m[1], maps }) }));
       } else {
         const pick = p?.voting?.map?.pick;
@@ -52,9 +56,15 @@
 
   const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.open = function (method, url) {
-    if (PICK_URL.test(String(url || '')) && !this.__fxPick) {
-      this.__fxPick = true;
-      this.addEventListener('load', () => { try { if (this.status < 300 && (this.responseType === '' || this.responseType === 'text')) emitPick(url, this.responseText); } catch { /* ignore */ } });
+    this.__fxPickCleanup?.();
+    if (PICK_URL.test(String(url || ''))) {
+      const onLoad = () => {
+        if (this.status < 200 || this.status >= 300) return;
+        if (this.responseType === 'json') emitPick(url, this.response);
+        else if (!this.responseType || this.responseType === 'text') emitPick(url, this.responseText);
+      };
+      this.addEventListener('load', onLoad, { once: true });
+      this.__fxPickCleanup = () => this.removeEventListener('load', onLoad);
     }
     this.__fxPing = !/^(GET|HEAD)$/i.test(String(method || '')) && PING_URL.test(String(url || '')) ? String(url) : null;
     if (PARTY_URL.test(String(url || '')) && !this.__fxParty) {
@@ -81,7 +91,7 @@
     // a binary frame has a few framing bytes and the event's name around the JSON: keep the JSON itself
     const a = d.indexOf('{'), b = d.lastIndexOf('}');
     const json = a >= 0 && b > a ? d.slice(a, b + 1) : d;
-    const veto = /"pick"/.test(json) ? json : null;
+    const veto = /"(pick|drop|entities)"\s*:/.test(json) ? json : null;
     document.dispatchEvent(new CustomEvent('fx:ws', { detail: JSON.stringify({ ids: [...new Set(ids)], veto }) }));
   };
   const onBin = (buf) => { try { if (latin && buf.byteLength < 300000) onText(latin.decode(buf)); } catch { /* ignore */ } };
@@ -112,23 +122,30 @@
   let chatPort = null, chatStatus = '';
   const watchPort = (port) => {
     chatPort = port;
+    chatStatus = '';
     try {
       port.addEventListener('message', (e) => {
+        if (chatPort !== port) return;
         const type = String(e.data?.type || '');
-        if (type === 'STATUS') chatStatus = String(e.data.status || '');
-        // The worker hands our own message back once the server has taken it: that is the delivery proof.
-        // Compare the exact body and the exact room, never a substring: a position like "con" sits inside
-        // "connected"/"connect", so a room STATUS or a random event used to pass for a delivery — and then
-        // the chat box (which would really have sent the message) was never used.
+        if (type === 'STATUS') {
+          chatStatus = String(e.data.status || '');
+          if (/^connected$/i.test(chatStatus)) document.dispatchEvent(new Event('fx:chat-ready'));
+        }
         if (!pending || /^(STATUS|PRESENCE|TYPING|READ|ACK)$/i.test(type)) return;
-        let s = ''; try { s = JSON.stringify(e.data); } catch { /* ignore */ }
-        if (!s || s.length > 20000) return;
-        const body = JSON.stringify(pending.body), room = JSON.stringify(pending.room);
-        if (s.includes(`"body":${body}`) && (s.includes(`"roomId":${room}`) || s.includes(`"room":${room}`) || s.includes(`"to":${room}`))) pending.echo();
+        if (hasChatEcho(e.data, pending)) pending.echo();
       });
+      port.start?.();
     } catch { /* ignore */ }
+    document.dispatchEvent(new Event('fx:chat-ready'));
   };
   let pending = null;
+
+  function hasChatEcho(value, message, inheritedRoom, depth = 0) {
+    if (!value || typeof value !== 'object' || depth > 7) return false;
+    const room = value.roomId ?? value.room ?? value.to ?? inheritedRoom;
+    return (room === message.room && value.body === message.body) ||
+      Object.values(value).some((child) => hasChatEcho(child, message, room, depth + 1));
+  }
   const isChat = (url, opts) => /chat/i.test(String(typeof opts === 'string' ? opts : opts?.name || '')) || /chat\.worker/i.test(String(url));
   for (const [key, getPort] of [['SharedWorker', (w) => w.port], ['Worker', (w) => w]]) {
     const W0 = window[key];
@@ -146,11 +163,11 @@
     try {
       d = JSON.parse(e.detail);
       // the worker drops a message silently when it isn't connected: say so, the extension then uses the chat box
-      if (chatPort && d?.roomId && d?.body && (!chatStatus || /^connected$/i.test(chatStatus))) {
+      if (chatPort && d?.roomId && d?.body && /^connected$/i.test(chatStatus)) {
         const id = d.id;
         const echo = () => { if (pending?.id !== id) return; pending = null; try { document.dispatchEvent(new CustomEvent('fx:chat-echo', { detail: JSON.stringify({ id }) })); } catch { /* ignore */ } };
         pending = { id, body: String(d.body), room: String(d.roomId), echo };
-        setTimeout(() => { if (pending?.id === id) pending = null; }, 8000);
+        setTimeout(() => { if (pending?.id === id) pending = null; }, 15_000);
         chatPort.postMessage({ type: 'SEND_MESSAGE', body: String(d.body), roomId: String(d.roomId), requestMarker: true });
         ok = true;
       }

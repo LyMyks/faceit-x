@@ -11,6 +11,7 @@
     autoVeto: false,
     autoChat: false,
     chatEarly: 0,       // write the positions during the veto once this many maps are left (0 — after the pick)
+    chatTemplate: '',
     positions: {},
     vetoMode: 'stats',
     vetoOrder: []
@@ -28,13 +29,12 @@
   // one-shot memory per match that survives page reloads and other tabs of the same room
   const once = {
     has(kind, id) { try { return localStorage.getItem(`fx:${kind}:${id}`) === '1'; } catch { return false; } },
-    set(kind, id) { try { localStorage.setItem(`fx:${kind}:${id}`, '1'); } catch { /* storage blocked */ } },
-    del(kind, id) { try { localStorage.removeItem(`fx:${kind}:${id}`); } catch { /* storage blocked */ } }
+    set(kind, id) { try { localStorage.setItem(`fx:${kind}:${id}`, '1'); } catch { /* storage blocked */ } }
   };
   // forget matches older than a few days (keys are tiny, but don't let them pile up forever)
   try {
     const seenAt = JSON.parse(localStorage.getItem('fx:once:t') || '{}'), now = Date.now();
-    for (const k of Object.keys(localStorage)) if (/^fx:(copy|chat|nocopy):/.test(k) && !seenAt[k]) seenAt[k] = now;
+    for (const k of Object.keys(localStorage)) if (/^fx:(copy|chat|nocopy|chat-attempt):/.test(k) && !seenAt[k]) seenAt[k] = now;
     for (const [k, t] of Object.entries(seenAt)) if (now - t > 3 * 864e5) { localStorage.removeItem(k); delete seenAt[k]; }
     localStorage.setItem('fx:once:t', JSON.stringify(seenAt));
   } catch { /* storage blocked */ }
@@ -49,23 +49,23 @@
       host.style.cssText = 'all:initial;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483001;';
       const root = host.attachShadow({ mode: 'open' });
       root.innerHTML = L(`<style>
-        .t{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px 16px;border-radius:16px;background:rgba(16,16,19,.72);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);color:#fff;
+        .t{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px 16px;border-radius:16px;background:#1b1b1d;color:#fff;
            border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 36px rgba(0,0,0,.55);font:500 12.5px/1.45 "JetBrains Mono",ui-monospace,Consolas,monospace;max-width:560px;
            animation:in .28s cubic-bezier(.2,.9,.25,1);transition:opacity .2s ease,transform .2s ease}
         .t.out{opacity:0;transform:translateY(8px) scale(.98)}
         @keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}}
         @media (prefers-reduced-motion:reduce){.t{animation:none;transition:none}}
         .t.ok{border-color:rgba(163,255,60,.6)}
-        .x{font:700 10px/1 Silkscreen,"JetBrains Mono",monospace;letter-spacing:1px;flex:none}.x i{font-style:normal;color:#FF3B30}
+        .x{font:700 10px/1 Silkscreen,"JetBrains Mono",monospace;letter-spacing:1px;flex:none}.x i{font-style:normal;color:#ff534c}
         .t b{color:#fff} code{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);padding:2px 6px;border-radius:6px;font-size:12px;color:#A3FF3C}
         small{color:#777}
         button{flex:none;border:1px solid rgba(255,255,255,.13);border-radius:99px;padding:7px 12px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;
           font:400 9px/1 Silkscreen,"JetBrains Mono",monospace;letter-spacing:1px}
-        button:active{background:#FF3B30;border-color:#FF3B30}
+        button:active{background:#FF3B30;border-color:#ff534c}
         button.cl{width:26px;height:26px;padding:0;margin-left:-4px;display:grid;place-items:center;font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:0;color:#999;background:transparent;border-color:transparent}
         button.cl:hover{color:#fff;background:rgba(255,255,255,.08)}
         button.cl:active{background:rgba(255,255,255,.14);border-color:transparent}
-      </style><div class="w"></div>`);
+      ${FXUI.NOTICE}</style><div class="w"></div>`);
       box = root.querySelector('.w');
       document.documentElement.appendChild(host);
     }
@@ -117,10 +117,13 @@
   let earlyPick = null;
   window.addEventListener('fx:room', (e) => {
     const next = e.detail;
-    if (next?.matchId !== room?.matchId) chatTries = 0;
-    else if (next && !next.picked && room.picked) next.picked = room.picked; // keep a pick we already polled
-    if (next && !next.picked && earlyPick?.matchId === next.matchId) next.picked = earlyPick.picked;
-    room = next; tick();
+    if (next && next.matchId === room?.matchId && !next.picked && room.picked) next.picked = room.picked; // keep a pick we already polled
+    if (next && !next.picked && earlyPick?.matchId === next.matchId) next.picked = resolveMapPick(next.voting, earlyPick.guid);
+    if (next?.matchId === room?.matchId && !next?.voting?.entities?.length && room?.voting?.entities?.length) next.voting = room.voting;
+    room = next;
+    if (room && !validPick(room.picked)) room.picked = null;
+    if (room) noteVeto(room.matchId, room.voting);
+    tick();
   });
   // The ticker runs in a Worker: while you're in CS2 the FACEIT tab is hidden, and Chrome slows a hidden
   // tab's own timers down to once a minute after a few minutes — a Worker's timer keeps its pace.
@@ -143,47 +146,74 @@
     let d;
     try { d = JSON.parse(e.detail); } catch { return; }
     if (!d.ids?.includes(room.matchId)) return;
-    const maps = d.veto ? vetoMaps(d.veto) : null;
-    if (maps) noteDrops(room.matchId, maps);
-    const pick = d.veto && typeof FXApi !== 'undefined' ? vetoPick(d.veto) : null;
-    if (pick) { room.picked = pick; tryChat(); return; }
+    const voting = d.veto ? vetoMaps(d.veto) : null;
+    if (voting) noteVeto(room.matchId, voting);
+    const guid = voting?.entities?.find((map) => /^pick(?:ed)?$/i.test(map?.status))?.guid;
+    const pick = resolveMapPick(voting, guid) ||
+      (d.veto && typeof FXApi !== 'undefined' ? vetoPick(d.veto) : null);
+    if (validPick(pick)) { room.picked = pick; tryChat(); return; }
+    if (voting) tryChat();
     pollPick(room.matchId, true);
   });
   // nethook.js: the site itself just learned the picked map (its veto history / match response)
   document.addEventListener('fx:pick', (e) => {
-    if (room?.picked) return;
     let d;
     try { d = JSON.parse(e.detail); } catch { return; }
     if (!d?.matchId || !d.guid) return;
-    const key = String(d.guid).toLowerCase().replace(/^(de|cs)_/, '').replace(/[^a-z0-9]/g, '');
-    if (!key) return;
-    const picked = { key, label: key[0].toUpperCase() + key.slice(1) };
-    if (!room || d.matchId !== room.matchId) { earlyPick = { matchId: d.matchId, picked }; return; }
-    room.picked = picked;
+    if (!room || d.matchId !== room.matchId) { earlyPick = { matchId: d.matchId, guid: d.guid }; return; }
+    if (!room.picked) room.picked = resolveMapPick(room.voting, d.guid) ||
+      resolveMapPick(drops.id === d.matchId ? drops : null, d.guid);
     if (s.autoChat) tryChat();
   });
   // the maps banned so far, from FACEIT's own veto history (nethook.js) and its live veto pushes:
   // normalised ids of the dropped maps, for the early position message
-  let drops = { id: null, set: new Set() };
+  let drops = { id: null, set: new Set(), entities: [] };
   const normId = (x) => String(x || '').toLowerCase().replace(/^(de|cs)_/, '').replace(/[^a-z0-9]/g, '');
+  const mapIds = (m) => [m?.guid, m?.game_map_id, m?.class_name, m?.name].filter(Boolean).map(normId);
+  const validPick = (pick) => pick?.key && !/^[a-f0-9]{32}$/i.test(pick.key);
+  function resolveMapPick(voting, guid) {
+    const key = normId(guid);
+    if (!key) return null;
+    const entity = voting?.entities?.find((map) => mapIds(map).includes(key));
+    if (!entity && /^[0-9a-f-]{36}$/i.test(guid)) return null;
+    const pick = {
+      key: normId(entity?.class_name || entity?.game_map_id || entity?.name || key),
+      label: entity?.name || key
+    };
+    return validPick(pick) ? pick : null;
+  }
   const DROP_RE = /drop|ban/i;
-  function noteDrops(id, maps) {
-    if (drops.id !== id) drops = { id, set: new Set() };
-    const before = drops.set.size;
-    for (const m of maps) if (m?.guid && DROP_RE.test(String(m.status || ''))) drops.set.add(normId(m.guid));
-    if (drops.set.size !== before && room?.matchId === id && !room.picked && s.autoChat && s.chatEarly > 0) tryChat();
+  function noteVeto(id, voting) {
+    if (!voting || (room?.matchId !== id && !location.pathname.includes(id))) return;
+    if (drops.id !== id) drops = { id, set: new Set(), entities: [] };
+    const entities = Array.isArray(voting.entities) ? voting.entities : [];
+    if (entities.length >= drops.entities.length) drops.entities = entities;
+    for (const m of entities) {
+      if (DROP_RE.test(String(m?.status || ''))) mapIds(m).forEach((key) => drops.set.add(key));
+    }
+    const removed = Array.isArray(voting.drop) ? voting.drop : [voting.drop];
+    for (const m of removed) {
+      if (typeof m === 'string') drops.set.add(normId(m));
+      else mapIds(m).forEach((key) => drops.set.add(key));
+    }
   }
   document.addEventListener('fx:veto', (e) => {
     let d;
     try { d = JSON.parse(e.detail); } catch { return; }
-    if (d?.matchId && Array.isArray(d.maps)) noteDrops(d.matchId, d.maps);
+    if (!d?.matchId || !Array.isArray(d.maps)) return;
+    noteVeto(d.matchId, { entities: d.maps });
+    if (room?.matchId !== d.matchId) return;
+    const picked = d.maps.find((m) => /^pick(?:ed)?$/i.test(m?.status));
+    if (!room.picked && picked) room.picked = resolveMapPick({ entities: d.maps }, picked.guid);
+    tryChat();
   });
   // the same states inside a pushed veto message: an object with entity_type "map" and its entities
   function vetoMaps(text) {
     let found = null;
     const walk = (o, depth) => {
       if (found || !o || typeof o !== 'object' || depth > 8) return;
-      if (o.entity_type === 'map' && Array.isArray(o.entities)) { found = o.entities; return; }
+      if (o.entity_type === 'map' && Array.isArray(o.entities)) { found = o; return; }
+      if (Array.isArray(o.map?.entities) || Array.isArray(o.map?.drop)) { found = o.map; return; }
       for (const v of Object.values(o)) walk(v, depth + 1);
     };
     try { walk(JSON.parse(text), 0); } catch { /* not JSON */ }
@@ -193,12 +223,14 @@
   // once no more than `chatEarly` of them are left (null while it's too early or nothing to say)
   function earlyMsg() {
     const n = Number(s.chatEarly) || 0;
-    if (!n || drops.id !== room.matchId || !room.pool?.length) return null;
-    const left = room.pool.filter((m) => !m.ids.some((x) => drops.set.has(x)));
-    if (left.length < 2 || left.length > n || left.length === room.pool.length) return null;
+    if (!n || drops.id !== room.matchId) return null;
+    const pool = room.voting?.entities?.length ? room.voting.entities : drops.entities;
+    const left = pool.filter((m) => !mapIds(m).some((key) => drops.set.has(key)));
+    if (left.length < 2 || left.length > n) return null;
     const parts = left.map((m) => {
-      const pos = String((s.positions || {})[m.key] || '').trim();
-      return pos ? `${String(m.label || m.key).toLowerCase()}: ${pos}` : null;
+      const key = normId(m.class_name || m.game_map_id || m.name || m.guid);
+      const pos = String((s.positions || {})[key] || '').trim();
+      return pos ? `${String(m.name || key).toLowerCase()}: ${pos}` : null;
     }).filter(Boolean);
     return parts.length ? parts.join(', ') : null;
   }
@@ -334,115 +366,89 @@
     }
   }
   // ---------- position to chat ----------
-  // FACEIT's room shows two chats stacked in the right column: the match chat on top and «Командный чат»
-  // (team) below, each with its own textarea — often with the very same placeholder. So the team box is
-  // found by its heading: the first chat input that comes after the «Командный чат» title in the page.
-  const SEARCH_RE = /поиск|search|найти|find/i;
-  const INPUT_SEL = 'textarea, [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"]';
-  function chatInputs() {
-    // Every composer, not only the ones marked enterkeyhint="send": FACEIT may render the general chat
-    // and the team chat with different kinds of boxes, and dropping one of them made the team box "not
-    // found" — the position then went to the general chat, or nowhere.
-    return [...document.querySelectorAll(INPUT_SEL)]
-      .filter((el) => !el.closest(OURS) && !SEARCH_RE.test(hintOf(el)));
-  }
-  function findChatInput() {
-    const cands = chatInputs().filter((el) => el.offsetParent);
-    return cands.find((el) => el.getAttribute('enterkeyhint') === 'send')
-      || cands.find((el) => /сообщ|message|чат|chat|напиш|write|type|комнат|room/i.test(hintOf(el)))
-      || cands[0] || null;
-  }
-  const TEAM_HEAD_RE = /^(командный чат|чат команды|team chat|чат вашей команды)$/i;
-  function teamHeading() {
+  const INPUT_SEL = 'textarea, input[type="text"], input:not([type]), [contenteditable="true"], [contenteditable="plaintext-only"]';
+  const TEAM_HEAD = /^(командный чат|чат команды|team chat|чат вашей команды)$/i;
+  const ROOM_HEAD = /^(чат комнаты|чат матча|room chat|match chat)$/i;
+  const TEAM_TAB = /^(команда|моя команда|чат команды|командный чат|союзники|team|my team|team chat)$/i;
+  const hintOf = (el) => [el.getAttribute('placeholder'), el.getAttribute('aria-label'), el.dataset.placeholder]
+    .filter(Boolean).join(' ').toLowerCase();
+  const visible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
+  const draft = (el) => (el.isContentEditable ? el.textContent : el.value || '').trim();
+
+  function chatHeadings() {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.nodeValue.length < 40 && TEAM_HEAD_RE.test(n.nodeValue.trim()) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+      acceptNode: (n) => (TEAM_HEAD.test(n.nodeValue.trim()) || ROOM_HEAD.test(n.nodeValue.trim()))
+        ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
     });
-    for (let n; (n = w.nextNode());) if (!n.parentElement.closest(OURS)) return n.parentElement;
+    const heads = [];
+    for (let n; (n = w.nextNode());) {
+      const el = n.parentElement;
+      if (el && !el.closest(OURS) && visible(el)) heads.push({ el, team: TEAM_HEAD.test(n.nodeValue.trim()) });
+    }
+    return heads;
+  }
+
+  function chatInputs() {
+    return [...document.querySelectorAll(INPUT_SEL)].filter((el) =>
+      !el.closest(OURS + ', [role="dialog"]') && visible(el) && !el.disabled && !el.readOnly &&
+      !/поиск|search|найти|find/i.test(hintOf(el)) &&
+      (el.tagName !== 'INPUT' || el.getAttribute('enterkeyhint') === 'send' || /сообщ|message|чат|chat|команд|team|переговор/.test(hintOf(el))));
+  }
+
+  function teamChat(inputs, heads) {
+    for (const { el: head, team } of heads) {
+      if (!team) continue;
+      for (let panel = head.parentElement, depth = 0; panel && panel !== document.body && depth < 8; panel = panel.parentElement, depth++) {
+        if (heads.some((h) => h.el !== head && panel.contains(h.el))) break;
+        const boxes = inputs.filter((el) => panel.contains(el));
+        if (boxes.length === 1 && (head.compareDocumentPosition(boxes[0]) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+          return { input: boxes[0], panel };
+        }
+        if (boxes.length) break;
+      }
+    }
+    const name = String(room?.teamName || '').trim().toLowerCase();
+    for (const input of inputs) {
+      for (let panel = input.parentElement, depth = 0; panel && panel !== document.body && depth < 8; panel = panel.parentElement, depth++) {
+        if (inputs.some((el) => el !== input && panel.contains(el))) break;
+        const tab = [...panel.querySelectorAll('[role="tab"], button[aria-pressed], button[aria-selected]')].find((el) => {
+          const label = (el.getAttribute('aria-label') || el.textContent).trim().toLowerCase();
+          return visible(el) && (TEAM_TAB.test(label) || (name && (label === name || label === name.replace(/^team_/, ''))));
+        });
+        if (!tab) continue;
+        if (tab.getAttribute('aria-selected') === 'true' || tab.getAttribute('aria-pressed') === 'true' ||
+            tab.getAttribute('data-state') === 'active') return { input, panel };
+        return { tab };
+      }
+    }
     return null;
   }
-  function findTeamInput() {
-    const all = chatInputs();
-    if (!all.length) return null;
-    const head = teamHeading();
-    if (head) {
-      // stay inside the panel that holds the heading: after it in the page there can be any other
-      // textarea (a report form, notes), and writing the position there is worse than not writing it
-      const after = (el) => head.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING;
-      let pool = [];
-      for (let panel = head.parentElement, i = 0; panel && i < 8; panel = panel.parentElement, i++) {
-        const inside = all.filter((el) => panel.contains(el) && after(el));
-        if (inside.length) { pool = inside; break; }
-      }
-      if (!pool.length) pool = all.filter(after);
-      if (pool.length) {
-        const vis = pool.filter((el) => el.offsetParent);
-        return vis.find((el) => el.getAttribute('enterkeyhint') === 'send') || vis[0] || pool[0];
-      }
+
+  function sendButton(input, panel) {
+    for (let el = input.parentElement; el; el = el.parentElement) {
+      const button = [...el.querySelectorAll('button')].find((b) => visible(b) && !b.disabled &&
+        b.getAttribute('aria-disabled') !== 'true' &&
+        (/^(send|send message|отправить|отправить сообщение)$/i.test((b.getAttribute('aria-label') || b.title || b.textContent).trim()) ||
+          (b.type === 'submit' && b.form && b.form === input.closest('form'))));
+      if (button) return button;
+      if (el === panel) break;
     }
-    const named = all.find(isTeamInput);
-    if (named) return named;
-    // no heading in this language: FACEIT's order is [match chat, team chat]
-    return all.length === 2 ? all[1] : null;
+    return null;
   }
 
-  function findSendButton(input) {
-    for (let n = input.parentElement, i = 0; n && i < 5; n = n.parentElement, i++) {
-      const b = [...n.querySelectorAll('button')].find((x) => /send|отправ/i.test(`${x.getAttribute('aria-label') || ''} ${x.title || ''} ${x.textContent}`));
-      if (b) return b;
-    }
-    return input.closest('form')?.querySelector('button[type="submit"]') || null;
-  }
-
-  function sendChat(el, text) {
-    el.focus();
-    if (el.isContentEditable) {
-      document.execCommand('selectAll', false);
+  function fillComposer(input, text) {
+    if (input.isContentEditable) {
+      if (!document.hasFocus()) return false;
+      input.focus();
       document.execCommand('insertText', false, text);
-    } else {
-      // React tracks the value through the native setter; plain `el.value = x` would be ignored
-      const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, text);
-      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return draft(input) === text;
     }
-    const key = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true };
-    for (const type of ['keydown', 'keypress', 'keyup']) el.dispatchEvent(new KeyboardEvent(type, key));
-    setTimeout(() => {
-      const left = el.isContentEditable ? el.textContent.trim() : el.value.trim();
-      if (left === text) findSendButton(el)?.click(); // Enter didn't send — press the send button
-    }, 300);
+    const proto = input.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(input, text);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return draft(input) === text;
   }
 
-  // ---- team chat only ----
-  // The room chat has a channel for the whole match and one for your team. We only ever send to the
-  // team channel: switch to its tab (found next to the chat input, by "Команда"/"Team" or your team's
-  // name), and if we can't be sure the team channel is active, we don't send at all.
-  const TEAM_TAB_RE = /^(команда|моя команда|чат команды|командный чат|союзники|team|my team|team chat)$/i;
-  const teamName = () => String(room.teamName || '').trim().toLowerCase();
-  const hintOf = (el) => `${el.getAttribute('placeholder') || ''} ${el.getAttribute('aria-label') || ''} ${el.dataset.placeholder || ''}`.toLowerCase();
-
-  function isTeamInput(el) {
-    const h = hintOf(el), name = teamName();
-    return /команд|team/.test(h) || (name && h.includes(name.replace(/^team_/, '')));
-  }
-
-  // a clickable channel tab within the chat panel (searched upwards from the input, never the whole page)
-  function findTeamTab(input) {
-    const name = teamName(), short = name.replace(/^team_/, '');
-    for (let n = input.parentElement, i = 0; n && i < 8; n = n.parentElement, i++) {
-      const tab = [...n.querySelectorAll('button, [role="tab"], [role="button"], a, li, [tabindex]')].find((el) => {
-        if (el.closest(OURS) || !el.offsetParent || el.contains(input)) return false;
-        const t = el.textContent.trim().toLowerCase();
-        return t.length <= 40 && (TEAM_TAB_RE.test(t) || (name && (t === name || t === short)));
-      });
-      if (tab) return tab;
-    }
-    return null;
-  }
-  const isActive = (el) => el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-pressed') === 'true' ||
-    el.getAttribute('data-state') === 'active' || el.classList.contains('active');
-
-  // the map is known from the veto data the moment it's picked — ask FACEIT every 1.5 s while it's open
-  // (`now`: FACEIT just pushed a veto step for this room — ask right away, only one request at a time)
   let pickPoll = 0, pickBusy = false;
   async function pollPick(id, now = false) {
     // FACEIT's match endpoint allows ~12 requests a minute: the pick comes from the site's own responses
@@ -454,174 +460,213 @@
       const m = await FXApi.match(id, 0, true);
       if (room?.matchId !== id) return;
       room.status = m.status || room.status;
-      if (m.picked && !room.picked) { room.picked = m.picked; tryChat(); }
+      if (validPick(m.picked)) room.picked = m.picked;
+      if (m.voting?.entities?.length) room.voting = m.voting;
+      noteVeto(id, m.voting);
+      tryChat();
+      if (room.picked || /^(FINISHED|CANCELLED|ABORTED)$/i.test(room.status)
+        || !s.autoChat || once.has('chat', id) || earlyMsg()
+        || (!s.chatEarly && !/^(VOTING|CONFIGURING|READY|ONGOING)$/i.test(room.status))) return;
+      const history = await FXApi.mapVeto(id);
+      if (!history || room?.matchId !== id || room.picked) return;
+      const entities = history.entities || [];
+      const picked = entities.find((map) => /^pick(?:ed)?$/i.test(map?.status))?.guid;
+      if (picked) room.picked = resolveMapPick(room.voting, picked) || resolveMapPick(history, picked);
+      noteVeto(id, history);
+      tryChat();
     } catch { /* next tick */ } finally { pickBusy = false; }
   }
 
-  let chatHinted = null, switched = null, chatTries = 0, workerTried = null, workerBusy = false, chatOpened = null, standDown = null;
-  // run `fn` only if no other faceit.com tab holds this match's chat lock right now ('busy' otherwise)
-  function claim(id, fn) {
+  let chat = null, chatBusy = false;
+  const chatOwner = Math.random().toString(36).slice(2);
+  function reserveChat(id, now, duration = 0) {
     try {
-      if (navigator.locks?.request) return navigator.locks.request(`fx-chat-${id}`, { ifAvailable: true }, (lock) => (lock ? fn() : 'busy'));
-    } catch { /* no Web Locks */ }
-    return fn();
+      const key = `fx:chat-attempt:${id}`;
+      const active = JSON.parse(localStorage.getItem(key) || 'null');
+      if (active && active.owner !== chatOwner && active.until > now) return false;
+      if (duration) localStorage.setItem(key, JSON.stringify({ owner: chatOwner, until: now + duration }));
+    } catch { /* local storage unavailable */ }
+    return true;
   }
-  // nethook.js (page side) holds the port to FACEIT's chat worker: ask it to send, wait for its answer
-  function viaWorker(roomId, body) {
-    workerBusy = true;
-    // resolves true only when the message is seen delivered: the worker handed it back (fx:chat-echo) or it
-    // shows up in the team chat; handing it to the worker alone proved not enough — it can drop it silently
-    return new Promise((done) => {
-      const reqId = 'fx' + Date.now() + Math.random().toString(36).slice(2, 6);
-      let poll = 0, t2 = 0;
-      const finish = (ok) => {
-        document.removeEventListener('fx:chat-sent', onSent); document.removeEventListener('fx:chat-echo', onEcho);
-        clearTimeout(t); clearTimeout(t2); clearInterval(poll); workerBusy = false; done(ok);
-      };
-      const onEcho = (e) => { let d; try { d = JSON.parse(e.detail); } catch { return; } if (d?.id === reqId) finish(true); };
-      const onSent = (e) => {
-        let d; try { d = JSON.parse(e.detail); } catch { return; }
-        if (d?.id !== reqId) return;
-        clearTimeout(t);
-        if (!d.ok) return finish(false);
-        poll = setInterval(() => { if (messageShown(body)) finish(true); }, 200);
-        t2 = setTimeout(() => finish(false), 4500);
-      };
-      const t = setTimeout(() => finish(false), 1500); // no page hook (old tab) — use the chat box
-      document.addEventListener('fx:chat-sent', onSent);
-      document.addEventListener('fx:chat-echo', onEcho);
-      document.dispatchEvent(new CustomEvent('fx:chat-send', { detail: JSON.stringify({ id: reqId, roomId, body }) }));
-    });
+  const CONFIRM_MS = 6500;
+  const teamRoom = (id, team) => `team-${id}_${team}@muclight.chat.faceit.com`;
+
+  function claim(id, fn) {
+    return navigator.locks?.request
+      ? navigator.locks.request(`fx-chat-${id}`, { ifAvailable: true }, (lock) => lock && fn())
+      : fn();
   }
-  // our message is on screen in the team chat (below its heading): a leaf that says exactly the text
-  function messageShown(text) {
-    const head = teamHeading();
-    const want = String(text).trim();
-    if (!head || !want) return false;
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.nodeValue.trim() === want ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
-    });
+
+  function chatAllowed(id) {
+    if (!room?.inMatch || room.matchId !== id || !s.autoChat || once.has('chat', id)) return false;
+    if (!location.pathname.split('/').includes(id)) return false;
+    if (/^(FINISHED|CANCELLED|ABORTED)$/i.test(room.status)) return false;
+    return !/^ONGOING$/i.test(room.status) || !room.startedAt || Date.now() - room.startedAt < 5 * 60_000;
+  }
+
+  function delivered(state) {
+    if (once.has('chat', state.id)) return;
+    once.set('chat', state.id);
+    state.done = true;
+    if (chat === state && location.pathname.split('/').includes(state.id)) {
+      toast.show(`В чат команды: <b>${esc(state.msg)}</b>`, 4000, null, 'ok');
+    }
+  }
+
+  function workerAttempt(state) {
+    const requestId = 'fx' + Date.now() + Math.random().toString(36).slice(2, 8);
+    state.requestId = requestId;
+    let accepted = false;
+    function ack(e) {
+      try {
+        const d = JSON.parse(e.detail);
+        if (d.id === requestId) accepted = d.ok === true;
+      } catch { /* malformed event */ }
+    }
+    document.addEventListener('fx:chat-sent', ack);
+    try {
+      document.dispatchEvent(new CustomEvent('fx:chat-send', {
+        detail: JSON.stringify({ id: requestId, roomId: teamRoom(state.id, room.teamId), body: state.msg })
+      }));
+    } finally { document.removeEventListener('fx:chat-sent', ack); }
+    return accepted;
+  }
+
+  document.addEventListener('fx:chat-echo', (e) => {
+    try {
+      const d = JSON.parse(e.detail);
+      if (chat?.requestId && d.id === chat.requestId) delivered(chat);
+    } catch { /* malformed event */ }
+  });
+
+  function ownMessageShown(target, text) {
+    if (!target?.panel.isConnected || !room?.myNickname) return false;
+    const { input, panel } = target;
+    const names = new Set(room.teamMembers);
+    let author;
+    const w = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
     for (let n; (n = w.nextNode());) {
-      const el = n.parentElement;
-      if (!el || el.closest(OURS) || el.closest('textarea, [contenteditable="true"]')) continue;
-      if (head.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) return true;
+      if (input.contains(n) || !n.parentElement || n.parentElement.closest(OURS)) continue;
+      const value = n.nodeValue.trim();
+      // FACEIT shows the sender once above a group of consecutive messages.
+      if (value === text && author === room.myNickname) return true;
+      if (names.has(value.toLowerCase())) author = value.toLowerCase();
     }
     return false;
   }
-  // after typing into the box: Enter may have been swallowed — verify, press the button, then retry once
-  function confirmBox(id, el, msg, tries = 0) {
-    setTimeout(() => {
-      if (room?.matchId !== id) return;
-      const left = el.isConnected ? (el.isContentEditable ? el.textContent : el.value).trim() : '';
-      if (!left && (messageShown(msg) || !el.isConnected)) return;
-      if (left === msg) { // still sitting in the box: not sent
-        if (tries < 3) { sendChat(el, msg); return confirmBox(id, el, msg, tries + 1); }
-        once.del('chat', id);
-        toast.show(`Не удалось отправить <b>${esc(msg)}</b> в чат команды — напишите вручную`, 8000);
-        return;
+
+  function checkComposer(state, now) {
+    const attempt = state.box;
+    if (!attempt) return false;
+    const { input, until } = attempt;
+    if (now < until) return true;
+    if (!input.isConnected || draft(input) !== state.msg) {
+      // The app consumed the draft or the user edited it. Keep watching for confirmation.
+      if (!state.uncertain) reserveChat(state.id, now, 5 * 60_000);
+      state.uncertain = true;
+    }
+    if (state.uncertain || state.boxTries >= (state.workerAccepted ? 1 : 2)) {
+      if (!state.deliveryWarning) {
+        state.deliveryWarning = true;
+        reserveChat(state.id, now, 5 * 60_000);
+        toast.show(`FACEIT не подтвердил авто-колл: <b>${esc(state.msg)}</b><br><small>Проверьте командный чат</small>`, 9500);
       }
-      if (!left) { // box is empty but nothing shown yet: give the chat a moment, then say it out loud
-        if (tries < 4) { confirmBox(id, el, msg, tries + 1); return; }
-        toast.show(`Позиция <b>${esc(msg)}</b> отправлена, но в командном чате её не видно — проверьте, не ушла ли она в общий чат`, 9000);
-        return;
-      }
-    }, 1200);
+      return true;
+    }
+    return false;
   }
-  function tryChat() {
-    if (!room) return;
-    const id = room.matchId;
-    if (!room.inMatch || once.has('chat', id)) return;
-    // late: the game is over or long under way (e.g. you opened an old room) — don't spam the team
-    if (/^(FINISHED|CANCELLED|ABORTED)$/i.test(room.status)) return;
-    let msg;
-    if (room.picked) {
-      msg = String((s.positions || {})[room.picked.key] || '').trim(); // just the position, e.g. "con"
-    } else {
-      if (/^(VOTING|CONFIGURING|CHECK_IN|CAPTAIN_PICK|READY|)$/i.test(room.status || '')) pollPick(id);
-      // faster: during the veto, the positions on all the maps still left — once sent, the pick adds nothing
-      msg = earlyMsg();
-    }
-    if (!msg) return;
-    // straight to FACEIT's chat worker (works with the chat panel closed); the chat box is the fallback
-    if (standDown === id) return;           // another FACEIT tab on this room is sending it
-    if (room.teamId && workerTried !== id) {
-      workerTried = id;
-      workerBusy = true;
-      // two tabs on the same room see the pick at the same instant: a lock shared by all faceit.com tabs
-      // lets exactly one of them send (the other stands down; if the first fails, it uses its chat box)
-      claim(id, async () => {
-        if (once.has('chat', id)) return 'done';
-        const ok = await viaWorker(`team-${id}_${room.teamId}@muclight.chat.faceit.com`, msg);
-        if (ok) once.set('chat', id);
-        return ok;
-      }).then((res) => {
-        workerBusy = false;
-        if (res === 'busy' || res === 'done') { standDown = id; return; }
-        if (!res) { tryChat(); return; }
-        toast.show(`В чат команды: <b>${esc(msg)}</b>`, 4000, null, 'ok');
-      });
+
+  function attemptChat(state) {
+    if (!chatAllowed(state.id) || state.done) return;
+    const now = Date.now();
+    if (!reserveChat(state.id, now)) return;
+    const inputs = chatInputs();
+    const heads = chatHeadings();
+    const target = teamChat(inputs, heads);
+    if (ownMessageShown(target?.input ? target : state.box, state.msg)) {
+      delivered(state);
       return;
     }
-    if (workerTried === id && workerBusy) return;
-    // the worker may have delivered it after all (we just couldn't see the echo): don't write it twice
-    if (workerTried === id && messageShown(msg)) { once.set('chat', id); return; }
-    const team = findTeamInput();
-    if (team) {
-      once.set('chat', id);
-      sendChat(team, msg);
-      confirmBox(id, team, msg);
-      toast.show(`В чат команды: <b>${esc(msg)}</b>`, 4000, null, 'ok');
-      return;
-    }
-    // A visible «Командный чат» but no box for it yet: never fall back to the general chat box — the
-    // position would be posted in front of both teams. The tick repeats; the box appears in a moment.
-    const head = teamHeading();
-    if (head?.offsetParent) {
-      if (++chatTries > 8 && chatHinted !== id + ':team') {
-        chatHinted = id + ':team';
-        toast.show(`Позиция: <b>${esc(msg)}</b><br><small>Поле командного чата не найдено — откройте его, и сообщение уйдёт само</small>`, 8000);
+    if (checkComposer(state, now) || now < state.waitUntil) return;
+    if (target?.input) {
+      const { input, panel } = target;
+      const left = draft(input);
+      if (!left || (state.box?.input === input && left === state.msg)) {
+        if (left || fillComposer(input, state.msg)) {
+          state.box = { input, panel, until: now + CONFIRM_MS };
+          state.boxTries++;
+          reserveChat(state.id, now, CONFIRM_MS + 2500);
+          const button = sendButton(input, panel);
+          if (button) button.click();
+          else input.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true
+          }));
+          return;
+        }
       }
-      return;
     }
-    const input = findChatInput();
-    // the chat panel is closed: open it with FACEIT's own chat button in the header (what EXT and
-    // FACEIT Forecast do) — the team box appears in a moment and the next tick sends
-    if (!input && chatOpened !== id) {
+    // Send through the connected team chat while FACEIT is still mounting its editor.
+    // Keep an existing draft intact and use the composer when it is ready.
+    if (!target?.input && !state.box && !state.workerAccepted && room.teamId && now >= state.workerAt) {
+      state.workerAt = now + 2500;
+      if (workerAttempt(state)) {
+        state.workerAccepted = true;
+        state.waitUntil = now + CONFIRM_MS;
+        reserveChat(state.id, now, 5 * 60_000);
+        return;
+      }
+    }
+    if (target?.tab && state.tab !== target.tab) {
+      state.tab = target.tab;
+      target.tab.click();
+    } else if (!inputs.length && !heads.length && !state.opened && document.visibilityState === 'visible') {
       const btn = document.querySelector('div[class*="MainHeader__ChatButtonContainer"] button');
-      // the box usually mounts within a frame or two: look again soon, not only on the next 0.5 s tick
-      if (btn) { chatOpened = id; btn.click(); setTimeout(tryChat, 200); setTimeout(tryChat, 450); return; }
+      if (btn) { state.opened = true; btn.click(); }
     }
-    if (!input) {
-      // the chat may still be mounting: keep trying quietly for a few seconds before bothering you
-      if (++chatTries > 8 && chatHinted !== id) {
-        chatHinted = id;
-        toast.show(`Позиция: <b>${esc(msg)}</b><br><small>Откройте чат комнаты — сообщение уйдёт в чат вашей команды автоматически</small>`, 8000);
-      }
-      return;
+    if (!state.warned && now - state.since >= 10_000) {
+      state.warned = true;
+      toast.show(`Авто-колл ожидает командный чат: <b>${esc(state.msg)}</b><br><small>Откройте чат команды и освободите поле ввода</small>`, 9500);
+      if (document.hidden) notify('FACEIT X · авто-колл ожидает', 'Откройте командный чат FACEIT');
     }
-    // other layout: one chat box with channel tabs — switch it to the team channel first
-    const tab = findTeamTab(input);
-    if (!tab) {
-      if (++chatTries > 8 && chatHinted !== id + ':team') {
-        chatHinted = id + ':team';
-        toast.show(`Не нашёл командный чат — <b>${esc(msg)}</b> не отправлено, чтобы не написать всем.<br><small>Переключите чат на свою команду — отправлю сам</small>`, 10000);
-      }
-      return;
-    }
-    if (!isActive(tab)) {
-      if (switched?.id !== id) { switched = { id, hint: hintOf(input) }; tab.click(); return; } // send on the next tick
-      // after our click the channel must look switched: tab marked active, or the input changed.
-      // If FACEIT marks tabs (aria-selected) and ours still says "false", don't risk the general chat.
-      const now = findChatInput() || input;
-      const changed = hintOf(now) !== switched.hint || isTeamInput(now);
-      if (!changed && tab.getAttribute('aria-selected') === 'false') return;
-    }
-    once.set('chat', id);
-    const box = findChatInput() || input;
-    sendChat(box, msg);
-    confirmBox(id, box, msg);
-    toast.show(`В чат команды: <b>${esc(msg)}</b>`, 4000, null, 'ok');
   }
+
+  function tryChat() {
+    const id = room?.matchId;
+    if (!id || !chatAllowed(id) || chatBusy) return;
+    if (!room.picked && /^(VOTING|CONFIGURING|CHECK_IN|CAPTAIN_PICK|READY|ONGOING|)$/i.test(room.status || '')) pollPick(id);
+    const pos = room.picked ? String((s.positions || {})[room.picked.key] || '').trim() : earlyMsg();
+    if (chat?.id !== id) chat = null;
+    if (!pos && !chat?.box && !chat?.workerAccepted) return;
+    const template = typeof s.chatTemplate === 'string' ? s.chatTemplate.trim() : '';
+    const msg = template ? template.replaceAll('{positions}', () => pos) : pos;
+    if (!chat || (chat.msg !== msg && !chat.box && !chat.workerAccepted)) {
+      chat = { id, msg, since: Date.now(), workerAt: 0, waitUntil: 0, boxTries: 0 };
+    }
+    const state = chat;
+    chatBusy = true;
+    Promise.resolve().then(() => claim(id, () => {
+      if (chat === state) attemptChat(state);
+    })).catch(() => { /* retry on the next trigger */ }).finally(() => { chatBusy = false; });
+  }
+
+  window.addEventListener('focus', tryChat);
+  window.addEventListener('pageshow', tryChat);
+  document.addEventListener('visibilitychange', tryChat);
+  document.addEventListener('resume', tryChat);
+  document.addEventListener('fx:chat-ready', () => {
+    if (chat && !chat.workerAccepted) chat.workerAt = 0;
+    tryChat();
+  });
+  document.addEventListener('input', (e) => {
+    if (chat && e.isTrusted && e.target.matches?.(INPUT_SEL)) tryChat();
+  });
+  new MutationObserver((changes) => {
+    if (!chat || !room || !chatAllowed(chat.id)) return;
+    if (changes.some(({ target, addedNodes }) => chat.box?.panel.contains(target) ||
+        target.matches?.(INPUT_SEL) || [...addedNodes].some((node) =>
+          node.matches?.(INPUT_SEL) || node.querySelector?.(INPUT_SEL)))) tryChat();
+  }).observe(document.body, { childList: true, subtree: true, attributes: true,
+    attributeFilter: ['disabled', 'readonly', 'contenteditable'] });
   // ---------- auto veto (captain only) ----------
   function isClickable(el) {
     if (!el.isConnected || !el.offsetParent || el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
@@ -655,7 +700,7 @@
   }
 
   // names of the maps in the player's own ban list, for when the stats (and their labels) aren't there
-  const MAP_LABEL = { ancient: 'Ancient', anubis: 'Anubis', cache: 'Cache', dust2: 'Dust2', inferno: 'Inferno', mirage: 'Mirage', nuke: 'Nuke', vertigo: 'Vertigo' };
+  const MAP_LABEL = { ancient: 'Ancient', anubis: 'Anubis', cache: 'Cache', dust2: 'Dust2', inferno: 'Inferno', mirage: 'Mirage', nuke: 'Nuke', overpass: 'Overpass', vertigo: 'Vertigo' };
   let vetoBusy = false, cancelled = null, lastTry = { label: null, t: 0 };
   function tryVeto() {
     if (!room) return;

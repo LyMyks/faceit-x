@@ -8,24 +8,37 @@
 
   const MONO = '"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace';
   const PIX = `Silkscreen,${MONO}`;
-  const SANS = '"Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif';
+  const SANS = 'Geist,"Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif';
   // Nothing palette: black widgets, 1px graphite borders, white numbers, grey labels, one red accent
-  const TOKENS = '--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.09);--text:#fff;--dim:#8a8a92;--red:#FF3B30;--good:#A3FF3C;--bad:#FF4D4D;--warn:#FFC800';
-  // frosted glass: what lies behind (FACEIT, the wallpaper) shows through blurred, a bright top edge.
-  // GLASS for blocks in the page, GLASS_POP (denser) for what floats over busy content, GLASS_CHIP for pills
-  const GLASS = `background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%,rgba(255,255,255,.035)),rgba(12,12,14,.55);
-    -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 32px rgba(0,0,0,.32)`;
-  const GLASS_POP = `background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%),rgba(16,16,19,.8);
-    -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 40px rgba(0,0,0,.55)`;
-  const GLASS_CHIP = `background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),rgba(14,14,16,.42);
-    -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
-    border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.28)`;
+  const TOKENS = '--card:#1d1d1e;--line:#343437;--text:#f5f4f2;--dim:#a6a6ab;--red:#ff534c;--good:#A3FF3C;--bad:#FF4D4D;--warn:#FFC800';
+  // Large panels, floating surfaces and compact chips share the same graphite finish.
+  const GLASS = 'background:linear-gradient(125deg,#222224,#171718 68%);box-shadow:inset 0 1px #ffffff0d';
+  const GLASS_POP = 'background:#202022;box-shadow:0 10px 28px #0008,inset 0 1px #ffffff12';
+  const GLASS_CHIP = 'background:#222224;border:1px solid #424245';
+  const MOTION = `
+    @keyframes fx-reveal { from { opacity:0; translate:0 3px; } }
+    :focus-visible { outline:2px solid #ff635c; outline-offset:2px; }
+    @media (prefers-reduced-motion:no-preference) {
+      .pop,.mm,.pane.on { animation:fx-reveal .16s ease-out; }
+      button { transition:background-color .15s,color .15s,border-color .15s; }
+      button:active:not(:disabled) { scale:.98; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; animation-iteration-count:1!important; }
+    }`;
+  const NOTICE = `
+    .t { background:#202022; border-color:#47474a; border-radius:17px;
+      box-shadow:0 8px 26px #0008; font:550 13px/1.4 ${SANS}; }
+    .t .x { flex:none; display:grid; place-content:center; width:30px; height:30px;
+      border-radius:10px; background:#eeece7; color:#181819; font:800 12px/1 ${SANS}; position:relative; }
+    .t .x i { position:absolute; right:3px; top:3px; color:#d63831; font-size:6px; }
+    .t small { color:#b5b5bb; }
+    .t button:not(.cl) { border-radius:9px; font:650 11px/1.2 ${SANS}; }
+    ${MOTION}`;
 
   // the parts, for a shadow root: <style>${FXUI.CSS}</style><span class="fx">…</span>
   const CSS = `:host{all:initial}
-    .fx{${TOKENS};color:var(--text);font:500 12px/1.45 ${MONO};font-variant-numeric:tabular-nums}
+    .fx{${TOKENS};color:var(--text);font:500 12px/1.45 ${SANS};font-variant-numeric:tabular-nums}
     .fx *{box-sizing:border-box}
     .good{color:var(--good)}.bad{color:var(--red)}.warn{color:var(--warn)}.dim{color:var(--dim)}
     .chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:99px;${GLASS_CHIP};
@@ -55,7 +68,7 @@
     .dots{display:flex;gap:4px;margin:2px 0 8px}
     .dots i{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font:700 8.5px/1 ${MONO};font-style:normal;background:#2a2a2e;color:#cfcfd4}
     .dots i.w{background:var(--good);color:#0b0b0c}.dots i.l{background:var(--red);color:#fff}
-    @media (prefers-reduced-motion:no-preference){.chip{animation:fxin .25s ease}@keyframes fxin{from{opacity:0}}}`;
+    @media (prefers-reduced-motion:no-preference){.chip{animation:fxin .25s ease}@keyframes fxin{from{opacity:0}}}${MOTION}`;
 
   const LEVEL_COLOR = (l) => (l <= 1 ? '#eee' : l <= 3 ? '#1CE400' : l <= 7 ? '#FFC800' : l <= 9 ? '#FF6309' : '#FE1F00');
   // a level ring like FACEIT's: filled up to the level, the digit in the middle
@@ -106,5 +119,26 @@
     return h;
   }
 
-  root.FXUI = { MONO, PIX, SANS, TOKENS, GLASS, GLASS_POP, GLASS_CHIP, CSS, LEVEL_COLOR, ring, PEOPLE, chance, esc, place, wire, host };
+  const PROFILE_MATCHES = /\/players\/([^/]+)(?:\/(cs2|csgo)(?:\/.*)?)?\/?$/i;
+  const PROFILE_OVERVIEW = /\/players\/[^/]+(?:\/cs2)?\/?$/i;
+  const MATCH_LINK = 'a[href*="/room/"]';
+  function profileMatchRows() {
+    return [...document.querySelectorAll(`${MATCH_LINK}, tr`)].flatMap((row) => {
+      const link = row.tagName === 'A' ? row : row.querySelector(MATCH_LINK);
+      const id = link?.getAttribute('href')?.match(/\/room\/(1-[0-9a-f-]{36})(?:[/?#]|$)/i)?.[1];
+      if (!id || !row.getClientRects().length || getComputedStyle(row).display !== 'table-row') return [];
+      return [{ row, id: id.toLowerCase() }];
+    });
+  }
+
+  function profileMatchHeader(row) {
+    for (let box = row.parentElement, depth = 0; box && depth < 5; box = box.parentElement, depth++) {
+      const header = box.querySelector('thead tr, [class*="MatchTableHead"] > :first-child, [role="row"]:has([role="columnheader"])');
+      const nativeCount = (el) => [...el.children].filter((cell) => !cell.matches('[data-fx-lobby], [data-fx-recent-stat]')).length;
+      if (header && nativeCount(header) === nativeCount(row)) return header;
+    }
+    return null;
+  }
+
+  root.FXUI = { NOTICE, MOTION, MONO, PIX, SANS, TOKENS, GLASS, GLASS_POP, GLASS_CHIP, CSS, LEVEL_COLOR, ring, PEOPLE, chance, esc, place, wire, host, PROFILE_MATCHES, PROFILE_OVERVIEW, profileMatchRows, profileMatchHeader };
 })(typeof window !== 'undefined' ? window : globalThis);

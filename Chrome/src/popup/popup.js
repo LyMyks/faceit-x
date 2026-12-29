@@ -1,9 +1,13 @@
 (() => {
   'use strict';
+  // Native action popups need a preferred pixel width independent of their initial viewport.
+  if (chrome.extension?.getViews?.({ type: 'popup' }).includes(window)) {
+    document.documentElement.classList.add('action-popup');
+  }
   const DEFAULTS = {
     myNickname: '', sampleSize: 30, inlineStats: true, profileCard: true, levelChip: true, friendsElo: true, statTrend: true, tilt: true, synergy: true,
     seenHistory: true, seenDepth: 50, stacks: true, notes: true, vetoHints: true, serverPing: true, mapLobby: true, partyElo: true, badge: true, historyColors: true, historyLobby: true, todayElo: true, autoAcceptDelay: 1,
-    autoAccept: false, autoAcceptAway: false, autoAcceptParty: false, autoAcceptPartyDelay: 1, partyFrom: '', autoCopyConnect: true, autoVeto: false, autoChat: false, chatEarly: 0, positions: {},
+    autoAccept: false, autoAcceptAway: false, autoAcceptParty: false, autoAcceptPartyDelay: 1, partyFrom: '', autoCopyConnect: true, autoVeto: false, autoChat: false, chatEarly: 0, chatTemplate: '', positions: {},
     vetoMode: 'stats', vetoOrder: []
   };
   // the current FACEIT pool (Vertigo from the extended one) with the pictures FACEIT shows in the map vote
@@ -15,6 +19,7 @@
     ['inferno', 'Inferno', 'a2cb95be-1a3f-49f3-a5fa-a02503d02086_1695819214782'],
     ['mirage', 'Mirage', '796b5b23-41e4-4387-a4a9-0d28c1c57456_1695819136505'],
     ['nuke', 'Nuke', '15ff938d-a70d-4d0b-9bf9-6be215cdb193_1695819151395'],
+    ['overpass', 'Overpass', '6d7e8e7f-f136-49f3-a4ca-a9afffbe8022_1695819165013'],
     ['vertigo', 'Vertigo', '57652f05-ce5a-4c89-8211-d9eb79a399f1_1695819175416']];
   const $ = (id) => document.getElementById(id);
   const boolFields = ['inlineStats', 'profileCard', 'levelChip', 'friendsElo', 'statTrend', 'tilt', 'synergy', 'seenHistory', 'stacks', 'notes', 'vetoHints', 'serverPing', 'mapLobby', 'partyElo', 'badge', 'historyColors', 'historyLobby', 'todayElo',
@@ -23,12 +28,23 @@
 
   // ---- tabs ----
   const TABS = ['match', 'profile', 'auto', 'badge', 'walls', 'own'];
+  // The heading uses the same symbol as its navigation button.
+  for (const tab of TABS) {
+    const heading = document.querySelector(`section[data-tab="${tab}"] .section-heading`);
+    const icon = document.querySelector(`#tabs [data-tab="${tab}"] svg`);
+    if (heading && icon) heading.append(icon.cloneNode(true));
+  }
   let wantOwn = false;   // the owner tab was open last time: reopened once the account turns out to be the owner's
   function openTab(t) {
     if (!TABS.includes(t)) t = 'match';
     const waiting = t === 'own' && $('tabOwn').hidden;
     if (waiting) { wantOwn = true; t = 'match'; } else wantOwn = false;
-    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+    document.body.dataset.view = t;
+    document.querySelectorAll('#tabs button').forEach((b) => {
+      const active = b.dataset.tab === t;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.dataset.tab !== t));
     if (!waiting) try { localStorage.setItem('fxTab', t); } catch { /* private mode */ }
     window.dispatchEvent(new CustomEvent('fx:tab', { detail: t }));
@@ -45,7 +61,11 @@
   const ST = ['color', 'walls', 'cat'];
   function openStyle(p) {
     if (!ST.includes(p)) p = 'walls';
-    document.querySelectorAll('#stSub button').forEach((b) => b.classList.toggle('on', b.dataset.st === p));
+    document.querySelectorAll('#stSub button').forEach((b) => {
+      const active = b.dataset.st === p;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     document.querySelectorAll('section[data-tab="walls"] [data-st]:not(button)').forEach((s) => (s.hidden = s.dataset.st !== p));
     try { localStorage.setItem('fxStyle', p); } catch { /* private mode */ }
     window.dispatchEvent(new CustomEvent('fx:style', { detail: p }));
@@ -60,9 +80,14 @@
   const BD = ['pic', 'fx', 'cat'];
   function openBadge(p) {
     if (!BD.includes(p)) p = 'pic';
-    document.querySelectorAll('#bdSub button').forEach((b) => b.classList.toggle('on', b.dataset.bd === p));
+    document.querySelectorAll('#bdSub button').forEach((b) => {
+      const active = b.dataset.bd === p;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     document.querySelector('section[data-tab="badge"]').dataset.part = p;
     try { localStorage.setItem('fxBadgePart', p); } catch { /* private mode */ }
+    window.dispatchEvent(new CustomEvent('fx:badgePart', { detail: p }));
   }
   $('bdSub').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openBadge(b.dataset.bd); });
   let badgePart = 'pic';
@@ -308,6 +333,7 @@
         autoAcceptDelay: num($('autoAcceptDelay').value, DEFAULTS.autoAcceptDelay),
         autoAcceptPartyDelay: num($('autoAcceptPartyDelay').value, DEFAULTS.autoAcceptPartyDelay),
         chatEarly: num($('chatEarly').value, DEFAULTS.chatEarly),
+        chatTemplate: $('chatTemplate').value.trim(),
         partyFrom: $('partyFrom').value.trim(),
         myNickname: acc?.nickname || $('myNickname').value.trim(),
         positions,
@@ -327,7 +353,7 @@
     save();
   });
 
-  document.querySelector('main').addEventListener('input', (e) => { if (e.target.matches('#partyFrom, [data-map]')) save(); });
+  document.querySelector('main').addEventListener('input', (e) => { if (e.target.matches('#partyFrom, #chatTemplate, [data-map]')) save(); });
 
   chrome.storage.sync.get(DEFAULTS, (s) => {
     $('myNickname').value = acc?.nickname || s.myNickname || '';
@@ -337,6 +363,7 @@
     setDelay(s.autoAcceptDelay);
     setPartyDelay(s.autoAcceptPartyDelay);
     setEarly(s.chatEarly);
+    $('chatTemplate').value = typeof s.chatTemplate === 'string' ? s.chatTemplate.slice(0, 160) : '';
     $('partyFrom').value = s.partyFrom || '';
     document.querySelectorAll('[data-map]').forEach((i) => (i.value = (s.positions || {})[i.dataset.map] || ''));
     vMode = s.vetoMode === 'mine' ? 'mine' : 'stats';
@@ -344,6 +371,7 @@
     drawVeto();
     syncBlocks();
     loaded = true;
+    window.dispatchEvent(new Event('fx:settings'));
     send({ type: 'account' }).then((r) => showAccount(r.account || null));
   });
 
@@ -352,6 +380,7 @@
     const sw = $('acSw'), own = $('acOwn');
     if (!sw) return;
     const mark = (c) => {
+      $('previewAccent').style.setProperty('--example-accent', c || '#ff4b00');
       let any = false;
       sw.querySelectorAll('button').forEach((b) => { const on = b.dataset.c === (c || ''); b.classList.toggle('on', on); any = any || on; });
       sw.querySelector('.ac-own').classList.toggle('on', !any);

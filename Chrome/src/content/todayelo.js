@@ -69,10 +69,10 @@
       white-space:nowrap;cursor:default;animation:in .3s cubic-bezier(.2,.8,.2,1);transition:border-color .15s}
     .p:hover{border-color:rgba(255,255,255,.3)}
     .t{position:absolute;top:-6px;right:calc(100% + 10px);width:236px;box-sizing:border-box;padding:12px 14px;border-radius:14px;
-      background:rgba(16,16,19,.72);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 14px 36px rgba(0,0,0,.55);color:#fff;font:500 11.5px/1.45 ${MONO};
+      ${FXUI.GLASS_POP};border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 14px 36px rgba(0,0,0,.55);color:#fff;font:500 11.5px/1.45 ${MONO};
       opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
-    .w:hover .t{opacity:1;transform:none}
-    .t i{display:block;font:400 7.5px/1 ${PIX};font-style:normal;letter-spacing:1px;color:#777;margin-bottom:7px}
+    .w:hover .t,.w:focus-within .t{opacity:1;transform:none}
+    .t i{display:block;font:650 10px/1 ${FXUI.SANS};font-style:normal;letter-spacing:.5px;color:#aaaab1;margin-bottom:7px}
     .t b{display:block;font:800 20px/1 ${MONO};margin-bottom:8px}
     .t span{display:block;color:#cfcfd4}
     .t em{font-style:normal;color:#777}
@@ -120,7 +120,7 @@
       ? `<span>${day.n} ${plural(day.n, 'матч', 'матча', 'матчей')} · <em>${day.wins}W ${losses}L</em></span>` +
         (day.from != null && day.now != null ? `<span>вчера закончили на ${nf(day.from)} <em>→</em> сейчас ${nf(day.now)}</span>` : '')
       : '<span>Сегодня матчей ещё не было</span>') + formHtml(day.form);
-    const html = `<style>${CSS}</style><div class="w"><div class="p" style="color:${color}">${text}</div><div class="t">${tip}</div></div>`;
+    const html = `<style>${CSS}${FXUI.MOTION}</style><div class="w"><div class="p" tabindex="0" style="color:${color}">${text}</div><div class="t">${tip}</div></div>`;
     if (!host?.isConnected) {
       host = document.createElement('div');
       host.dataset.fxToday = '';
